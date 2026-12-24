@@ -1,22 +1,24 @@
 % ==================== 第 2 章：课后实践一：基础提示词优化与跨模型泛化实验 ====================
 \section{课后实践一：基础提示词优化与跨模型泛化实验}
+\label{sec:ch2}
 
 \subsection{三版本提示词的递进设计原理}
+\label{sec:exp1_design}
 
-课后实践一要求围绕“介绍人工智能”设计三个由浅入深的提示词版本——简单提示词（V1）、加入角色与任务要求的提示词（V2）、以及加入背景/约束/输出格式的完整工程化提示词（V3），通过真实模型输出对比分析每次迭代的改进机理。在设计三个版本时，我有意识地遵循了控制变量思路：固定核心主题（“介绍人工智能”）与采样温度（主对照 \texttt{temperature=0.3}），逐级叠加提示词工程要素，观察输出质量、结构规范度、受众贴合度与 Token 开销的演变轨迹（实验代码见 \texttt{src/exp1\_prompt\_opt.py} 与 \texttt{src/exp1b\_cross\_model\_temp.py}）。
+课后实践一围绕“介绍人工智能”设计三个递进版本的提示词：简单提示词（V1）、加入角色与任务要求的提示词（V2）、以及包含背景/约束/输出格式/完成标准的工程化提示词（V3）。实验固定主题与采样温度（主对照 \texttt{temperature=0.3}），逐级叠加提示词要素，通过 \texttt{src/exp1\_prompt\_opt.py} 与 \texttt{src/exp1b\_cross\_model\_temp.py} 记录各版本输出并开展定量比较。
 
 \subsubsection{版本 V1：简单提示词（Zero-shot 基线，7 字符）}
 
-V1 不设置任何 System Prompt、受众背景、篇幅上限或结构模板，仅向模型发送最朴素的自然语言请求，用于捕捉模型在默认先验分布下的通用百科式行为。
+V1 不设置 System Prompt、目标受众、篇幅上限或版式要求，仅输入最简自然语言请求，作为基线观察模型在默认先验下的输出形态。
 
 \begin{academictext}{提示词 V1 原文}
 \textbf{System Prompt：}（空）\\
 \textbf{User Prompt：}介绍人工智能。
 \end{academictext}
 
-\subsubsection{版本 V2：加入角色与任务要求的提示词（Role Prompting + Task Requirements，206 字符）}
+\subsubsection{版本 V2：加入角色与任务要求的提示词（Role Prompting + Task，206 字符）}
 
-V2 引入两项关键工程手段：第一，通过 System Prompt 实施\textbf{角色提示（Role Prompting）}，赋予模型“高校计算机学院资深导论课讲师”的专业视角与通俗表达风格；第二，明确目标受众为“刚入学的大一非计算机专业新生”，并通过编号清单进行初步\textbf{任务分解（Task Decomposition）}，规定核心定义、发展脉络、主要技术分支与 3 个贴近大学生活的场景四项要点，并给出 450--600 字的篇幅引导。
+V2 引入两项改进：首先通过 System Prompt 指定“高校计算机学院资深导论课讲师”的角色视角；其次将受众限定为“大一非计算机专业新生”，通过编号清单拆解 4 项内容要点，并给出 450--600 字的篇幅范围。
 
 \begin{academictext}{提示词 V2 原文}
 \textbf{System Prompt：}你是一名高校计算机学院资深导论课讲师，擅长把前沿技术用通俗准确的语言讲清楚。\\
@@ -28,13 +30,13 @@ V2 引入两项关键工程手段：第一，通过 System Prompt 实施\textbf{
 语言需准确且易于理解，总字数控制在 450 至 600 字左右。
 \end{academictext}
 
-\subsubsection{版本 V3：完整工程化提示词（Context + Constraints + Structured Output + Success Criteria，638 字符）}
+\subsubsection{版本 V3：完整工程化提示词（六要素全覆盖，638 字符）}
 
-对照课程讲义第二部分归纳的\textbf{基础提示词六大核心要素}（角色 Role、任务 Task、上下文 Context、约束 Constraints、输出格式 Output Format 与完成标准 Success Criteria），表 \ref{tab:exp1_six_elements} 清晰呈现了 V1、V2、V3 在六大要素上的逐级补全过程。可以看到，V1 仅具备宽泛主题（1/6 要素），V2 补齐了角色、受众任务与大致篇幅约束（3.5/6 要素），而 V3 全面落地了全部六大要素——尤其是隐式与显式并存的\textbf{完成标准（Success Criteria）}：例如“完整覆盖四层技术包含关系”“明确区分 Narrow AI 与 AGI”“每项术语配生活化类比”“输出规范 4$\times$3 对比表且含 1 条可执行行动建议”，使输出质量从模糊的“写得好不好”转化为可客观核验的清单条目。
+对照讲义第二部分归纳的基础提示词六大要素（角色、任务、上下文、约束、输出格式与完成标准），表 \ref{tab:exp1_six_elements} 总结了三版提示词的要素覆盖演进。V1 仅给出宽泛主题；V2 补齐了角色、受众任务与篇幅要求，但未约定结构版式；V3 完整覆盖全部六项要素，特别是给出了可逐项核验的\textbf{完成标准（Success Criteria）}，如区分 Narrow AI 与 AGI、为术语配生活化类比、输出 4$\times$3 对比表以及提供一条具体可执行的课后入门建议。
 
 \begin{table}[H]
   \centering
-  \caption{课后实践一 V1 / V2 / V3 提示词与讲义“基础提示词六大要素”逐项覆盖对照}
+  \caption{课后实践一 V1 / V2 / V3 提示词与“基础提示词六大要素”覆盖对照}
   \label{tab:exp1_six_elements}
   \footnotesize\setlength{\tabcolsep}{4pt}
   \begin{tabular}{L{2.5cm}L{3.5cm}L{4.1cm}L{4.5cm}}
@@ -45,13 +47,11 @@ V2 引入两项关键工程手段：第一，通过 System Prompt 实施\textbf{
     2. 任务（Task） & 宽泛动词（“介绍”） & 4 项编号要点拆解 & 覆盖本质、范式、四层技术栈、应用与局限 \\
     3. 上下文（Context） & 缺失 & 大一非计算机专业新生 & 同济工科大一课前导学卡（高中数学、未学编程） \\
     4. 约束（Constraints） & 缺失 & 通俗语言 + 450--600 字 & 区分 Narrow AI/AGI、术语配类比、反幻觉、精炼篇幅 \\
-    5. 输出格式（Format） & 缺失（任模型发散） & 缺失（退化为纯段落） & 严格 4 个 Markdown 章节 + 4$\times$3 对比表 + 3 要点 \\
+    5. 输出格式（Format） & 缺失 & 缺失（退化为纯段落） & 严格 4 个 Markdown 章节 + 4$\times$3 对比表 + 3 要点 \\
     6. 完成标准（Criteria） & 缺失 & 覆盖 3 个大学生场景 & 可核验结构清单 + 1 条 30 分钟可执行动手建议 \\
     \bottomrule
   \end{tabular}
 \end{table}
-
-V3 在 V2 的基础上引入完整的四段式工业级提示词框架：（1）\textbf{任务背景（Context Engineering）}明确同济大学工科大一新生的前置知识边界（具备高中数学与基础逻辑，未系统学过编程与机器学习）及使用载体（课前导学卡片）；（2）\textbf{核心任务}要求完整串联 AI / ML / DL / 生成式 AI 四层包含关系，并强制纳入局限性讨论；（3）\textbf{硬性约束}建立四道质量护栏——明确区分弱人工智能（Narrow AI）与通用人工智能（AGI）、每个专业术语配生活化类比、严禁编造未经证实的数据或年份（防幻觉）、整体篇幅精炼在约 600--750 字；（4）\textbf{输出格式要求（Structured Output）}严格锁定四个二级 Markdown 章节与一张 4 行 3 列对比表格，并要求给出 1 条具体可执行的课后入门行动建议。
 
 \begin{academictext}{提示词 V3 原文}
 \textbf{System Prompt：}你是同济大学人工智能通识课程首席主讲教师，拥有 10 年跨学科教学经验。你的表达风格兼具学术严谨性与教学启发性，严格遵循格式与事实边界约束。\\
@@ -71,8 +71,9 @@ V3 在 V2 的基础上引入完整的四段式工业级提示词框架：（1）
 \end{academictext}
 
 \subsection{主测模型三组真实输出完整记录}
+\label{sec:exp1_outputs}
 
-以下严格呈现 \texttt{DeepSeek-V4.1-Flash}（\texttt{temperature=0.3}）针对 V1、V2、V3 的完整实时 API 输出原文（完整 JSON 与计时元数据归档于 \texttt{outputs/exp1\_prompt\_opt.json}），供读者逐字对照观察输出形态的演进。
+以下为 \texttt{DeepSeek-V4.1-Flash}（\texttt{temperature=0.3}）针对 V1、V2、V3 生成的完整实时输出（原始日志保存于 \texttt{outputs/exp1\_prompt\_opt.json}）：
 
 \begin{academictext}{V1 模型完整输出（816 汉字，耗时 6.02 s，Prompt 33 tok / Completion 724 tok）}
 人工智能（Artificial Intelligence，AI）是让计算机系统模拟、延伸和扩展人类智能的一门技术，目标是使机器能够感知、理解、推理、学习、决策和生成内容。它既包括理论研究，也包括工程应用。
@@ -151,55 +152,61 @@ AI 发展也带来一些问题，包括数据隐私与安全、算法偏见、�
 \end{academictext}
 
 \subsection{客观结构指标与五维统一量表比较分析}
+\label{sec:exp1_compare}
 
-为使三组输出的对比脱离纯主观印象，我构建了“确定性客观统计 + 统一标准五维量表（LLM-as-a-Judge，\texttt{temperature=0.0}）”的双轨评估框架。客观维度统计输出中文字符数、段落数、Markdown 结构元素（标题/要点/表格）以及 8 项核心教学概念覆盖度；主观质量量表则以“面向高校大一非计算机专业新生的导学介绍”为统一标尺，从概念准确性、结构清晰度、受众适配度、约束可控性与启发性/边界五个维度按 1--10 分打分。表 \ref{tab:exp1_compare} 与图 \ref{fig:exp1_radar} 给出了主测模型三版输出的定量对比结果。
+本节结合确定性客观统计（输出汉字数、Markdown 结构元素、8 项概念覆盖度与 Token 消耗）与统一五维质量量表（在 \texttt{temperature=0.0} 下按 1--10 分评估准确性、结构度、受众适配、可控性与启发性/边界），对三版输出展开横向对照（表 \ref{tab:exp1_compare} 与图 \ref{fig:exp1_radar}）。
 
 \begin{table}[H]
   \centering
-  \caption{课后实践一三版本提示词输出客观特征与五维统一量表评分对比（\texttt{DeepSeek-V4.1-Flash}）}
+  \caption{课后实践一三版本提示词输出客观特征与五维量表评分对比（\texttt{DeepSeek-V4.1-Flash}）}
   \label{tab:exp1_compare}
-  \footnotesize\setlength{\tabcolsep}{3.6pt}
+  \scriptsize\setlength{\tabcolsep}{3.4pt}
   \begin{tabular}{lrrrrrrrrrr}
     \toprule
-    版本 & 提示字数 & 输出汉字 & 概念覆盖 & 含表格 & 总 Token & 准确性 & 结构度 & 受众适配 & 可控性 & \textbf{综合均分} \\
+    版本 & 提示字数 & 输出汉字 & 概念覆盖$^*$ & 含表格 & 总 Token & 准确性 & 结构度 & 受众适配 & 可控性 & \textbf{综合均分} \\
     \midrule
     V1（简单基线） & 7 & 816 & 6/8 (75.0\%) & 否 & 757 & 9.0 & 9.0 & 7.5 & 7.5 & 8.10 \\
     V2（角色+任务） & 206 & 421 & 4/8 (50.0\%) & 否 & 771 & 9.0 & 7.5 & 8.0 & 9.0 & 8.30 \\
     \rowcolor{LightOrange}
     \textbf{V3（完整工程版）} & \textbf{638} & \textbf{558} & \textbf{7/8 (87.5\%)} & \textbf{是 (4$\times$3)} & 5,576 & \textbf{9.0} & \textbf{9.0} & \textbf{9.0} & \textbf{8.5} & \textbf{8.90} \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}\par
+  \vspace{2pt}
+  \begin{minipage}{0.96\textwidth}
+    \scriptsize\color{RuleGray} $^*$ 注：自动化关键词规则仅检索双字比喻词（如“好比/就像”），V3 正文采用单字“像”给出 8 处生活化类比，人工复核为 8/8 覆盖。
+  \end{minipage}
 \end{table}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.98\textwidth]{../outputs/figures/fig01_prompt_opt_comparison.pdf}
-  \caption{课后实践一三版本提示词输出多维可视化对比：（a）五维统一质量量表雷达图，V3 在受众适配与启发性维度显著外扩；（b）核心概念覆盖率、Markdown 结构元素指数与量表综合得分对比（横轴标注输出汉字数与总 Token 消耗）。}
+  \caption{课后实践一三版本提示词输出多维可视化对比：（a）五维统一质量量表雷达图；（b）核心概念覆盖率、Markdown 结构元素指数与量表综合得分对比（横轴标注输出汉字数与总 Token 消耗）。}
   \label{fig:exp1_radar}
 \end{figure}
 
-细读三份原文并对照表 \ref{tab:exp1_compare} 与图 \ref{fig:exp1_radar}，可以拆解出两次跃迁背后清晰的因果链条：
+对比三组原文与表 \ref{tab:exp1_compare} 可以看出两次修改带来的直接变化：
 
-第一，\textbf{V1 到 V2 解决了“面向谁讲”与“篇幅失控”问题，却暴露了版式缺位短板}。V1 虽然获得了 9.0 分的准确性与结构度，但其实质是一篇长达 816 字的通用维基百科条目，一口气罗列了 8 大行业清单与 7 项核心分支，对尚未学过编程的大一新生信息过载，缺少代入感与认知抓手（受众适配度与启发性均仅 7.5 分）。V2 加入“高校导论讲师”角色与 4 项具体任务后，正文精准收敛至 421 字，并聚焦于“图书馆推荐、编程答疑、拍照识图”等贴近校园生活的实例，受众适配度升至 8.0 分、约束可控性跃升至 9.0 分。但因为 V2 没有约定 Markdown 层级或列表格式，模型输出了四段密实的纯文本段落，致使视觉可读性与结构清晰度反而从 9.0 分回落至 7.5 分。这说明\textbf{仅声明“写什么”而不声明“怎么排”，模型会在内容压缩时牺牲版面层次}。
+从 V1 到 V2，加入“高校导论讲师”角色与“大一非计算机新生”受众后，正文由 816 字的通用百科条目收敛至 421 字，案例转为贴近校园的图书馆推荐、编程答疑与拍照识图，受众适配度由 7.5 升至 8.0，可控性由 7.5 升至 9.0。但因为 V2 未指定输出版式，模型生成了四段连续纯文本，结构清晰度反而从 9.0 降至 7.5。
 
-第二，\textbf{V2 到 V3 通过“背景 + 边界约束 + 表格化输出”实现了教学价值与可控性的全面跃升}。V3 的综合均分跃升至 \textbf{8.90 分}，受众适配度与启发性双双达到 \textbf{9.0 分}。通读 V3 输出可见，模型在 558 字的紧凑篇幅内做到了三点质变：（1）用 4$\times$3 Markdown 表格一次性理清了 AI $\supset$ 机器学习 $\supset$ 深度学习 $\supset$ 生成式 AI 的包含层级，避免新生混淆概念；（2）全文自然嵌入了 8 处生活化类比（“超级计算器”“多层流水线”“只读一种报纸”“自信编造答案”等，自动化脚本因仅匹配“好比/就像”双字词而未计入单字“像”，将 V3 记为 7/8，实际人工核验为 8/8 全覆盖）；（3）在第四部分没有空喊“多学数学和 Python”，而是给出了极具操作性的 30 分钟 Teachable Machine 可视化动手实验，真正契合工科大一新生课前导学卡片的定位。
+从 V2 到 V3，补齐任务背景、概念区分约束与固定 Markdown 模板后，综合均分升至 8.90，受众适配度与启发性均达到 9.0。V3 在 558 字篇幅内通过 4$\times$3 表格理清了 AI、机器学习、深度学习与生成式 AI 的层级关系，全文嵌入了 8 处日常类比，并在第四部分给出了 30 分钟 Teachable Machine 浏览器体验任务，使导学内容具备直接可执行性。
 
 \subsection{跨模型泛化检验、温度敏感性与推理模型字数陷阱消融}
+\label{sec:exp1_ablation}
 
-单次在单个模型上跑通 V1--V3，仍无法回答两个关键的科学问题：（1）这套提示词工程增益是否只对 DeepSeek 有效，还是能稳定泛化到其他大模型家族？（2）在调试 V3 时，为什么初版严苛的逐句字数约束反而导致模型输出为空？为此，我在 \texttt{src/exp1b\_cross\_model\_temp.py} 中补充了三组扩展实验。
+为检验上述提示词改进是否在不同模型家族上复现，并定量复盘初版 V3 调试中出现的正文截断问题，\texttt{src/exp1b\_cross\_model\_temp.py} 补充了三组对照实验。
 
 \subsubsection{跨三大家族模型泛化对照}
 
-将完全相同的 V1、V2、V3 提示词分别输入同济大学 AI 平台的 \texttt{DeepSeek-V4.1-Flash}、\texttt{Qwen4-35B-A3B} 与 \texttt{GLM-5.3-Flash}（均设 \texttt{temperature=0.3}），并交由同一评审器按统一量表打分。结果如表 \ref{tab:exp1_cross_model} 与图 \ref{fig:exp1_cross}a 所示。
+将相同的 V1、V2、V3 提示词分别输入 \texttt{DeepSeek-V4.1-Flash}、\texttt{Qwen4-35B-A3B} 与 \texttt{GLM-5.3-Flash}（均设 \texttt{temperature=0.3}），统一由主评审器按同一量表打分（表 \ref{tab:exp1_cross_model} 与图 \ref{fig:exp1_cross}a）。
 
 \begin{table}[H]
   \centering
-  \caption{三大家族大模型在 V1 / V2 / V3 提示词上的跨模型泛化对比（统一量表 1--10 分）}
+  \caption{三大家族大模型在 V1 / V2 / V3 提示词上的跨模型对比（统一单裁判 1--10 分量表）}
   \label{tab:exp1_cross_model}
-  \footnotesize\setlength{\tabcolsep}{4.5pt}
+  \scriptsize\setlength{\tabcolsep}{4.0pt}
   \begin{tabular}{llrrrrrr}
     \toprule
-    模型家族 & 提示词版本 & 输出汉字 & 概念覆盖 & 含表格 & 响应延迟 & 总 Token & \textbf{量表综合均分} \\
+    模型家族 & 提示词版本 & 输出汉字 & 概念覆盖 & 含表格 & 响应延迟 & 总 Token & \textbf{量表均分} \\
     \midrule
     \multirow{3}{*}{\texttt{DeepSeek-V4.1-Flash}}
       & V1（简单提示） & 816 & 6/8 & 否 & 6.02 s & 757 & 8.10 \\
@@ -222,42 +229,43 @@ AI 发展也带来一些问题，包括数据隐私与安全、算法偏见、�
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.98\textwidth]{../outputs/figures/fig07_cross_model_prompt_opt.pdf}
-  \caption{课后实践一深度扩展实验：（a）\texttt{DeepSeek-V4.1-Flash}、\texttt{Qwen4-35B-A3B} 与 \texttt{GLM-5.3-Flash} 在三版提示词上的跨模型泛化得分演进；（b）推理模型在“严苛逐字计数约束”与“语义篇幅指导”两种写法下的 Completion Tokens 消耗与正文截断消融对比。}
+  \caption{课后实践一扩展实验：（a）三大家族模型在 V1/V2/V3 上的量表均分演进；（b）推理模型在“严苛逐字计数”与“语义篇幅指导”两种约束下的 Completion Tokens 消耗与正文截断消融对比。}
   \label{fig:exp1_cross}
 \end{figure}
 
-表 \ref{tab:exp1_cross_model} 呈现出两条极具工程价值的跨模型规律：第一，\textbf{V1 $\to$ V3 的质量跃迁在三个完全不同的模型架构上 100\% 复现}——DeepSeek 提升 +0.80 分（8.10 $\to$ 8.90）、Qwen4 提升 +0.70 分（8.10 $\to$ 8.80）、GLM 提升 +0.40 分（8.40 $\to$ 8.80），且三者在 V3 下均准确输出了 4$\times$3 对比表格，证明结构化提示词方法论具备强架构无关性；第二，\textbf{推理风格与生成效率分化显著}——\texttt{GLM-5.3-Flash} 在 V3 上仅耗时 \textbf{4.29 s}、消耗 \textbf{1,073 tokens} 就拿到 8.80 分，而开启长思维链的 \texttt{DeepSeek-V4.1-Flash} 消耗了 5,576 tokens（31.57 s）拿到最高的 8.90 分，\texttt{Qwen4-35B-A3B} 则介于两者之间（3,276 tokens，18.89 s）。因此，在实际业务选型中，对时延敏感的内容生成可选用轻量直出型模型配合强结构提示词，而对逻辑严谨度要求极高的任务则适配推理型模型。
+表 \ref{tab:exp1_cross_model} 显示了两项规律：第一，\textbf{V3 在三个不同模型家族上均取得各自最高分，且三个模型在 V3 下的质量表现接近（8.80--8.90）}，三者均准确生成了 4$\times$3 对比表格（由于表 \ref{tab:exp1_cross_model} 采用 \texttt{DeepSeek-V4.1-Flash} 单一裁判，这里不将 8.90 与 8.80 之间 0.1 分的微小差值解读为显著优劣）；第二，\textbf{不同模型的推理开销分化明显}——\texttt{GLM-5.3-Flash} 在 V3 上耗时 4.29 s、消耗 1,073 tokens，\texttt{Qwen4-35B-A3B} 为 18.89 s / 3,276 tokens，而开启长思考链的 \texttt{DeepSeek-V4.1-Flash} 耗时 31.57 s、消耗 5,576 tokens。在时延敏感的常规内容生成任务中，轻量模型配合结构化提示词具备更高的吞吐性价比。
 
 \subsubsection{温度敏感性与推理模型“严苛逐字计数陷阱”受控消融}
 
-进一步在 \texttt{DeepSeek-V4.1-Flash} 上考察采样温度 $T \in \{0.0, 0.3, 0.8\}$ 对 V3 输出稳定性的影响，同时针对初版调试中暴露的“输出截断为空”现象，构造了四组严格受控的消融实验，对比\textbf{严苛逐字计数版（V3-Strict-MicroCount）}（同时规定“总汉字严格 550--750 字”“第一段 $\le$80 字”“每条要点 $\le$60 字”）与\textbf{语义篇幅指导版（V3-Semantic-Length）}在不同 \texttt{max\_tokens} 预算下的行为（表 \ref{tab:exp1_ablation} 与图 \ref{fig:exp1_cross}b）。
+在 \texttt{DeepSeek-V4.1-Flash} 上进一步测试了采样温度 $T \in \{0.0, 0.3, 0.8\}$ 对 V3 输出稳定性的影响，并对\textbf{严苛逐字计数版（V3-Strict-MicroCount）}（同时限定“总汉字严格 550--750 字”“第一段 $\le$80 字”“每条 $\le$60 字”）与\textbf{语义篇幅指导版（V3-Semantic-Length）}开展四组受控消融（表 \ref{tab:exp1_ablation} 与图 \ref{fig:exp1_cross}b）。
 
 \begin{table}[H]
   \centering
   \caption{温度敏感性测试与推理模型“严苛逐字计数陷阱”受控消融结果（\texttt{DeepSeek-V4.1-Flash}）}
   \label{tab:exp1_ablation}
-  \footnotesize\setlength{\tabcolsep}{4.2pt}
+  \scriptsize\setlength{\tabcolsep}{3.8pt}
   \begin{tabular}{llrrrrrr}
     \toprule
     实验类型 & 配置组别 & \texttt{max\_tokens} & 终止原因 & 思考链字符 & Completion Tok & 正文汉字 & 结果判定 \\
     \midrule
     \multirow{3}{*}{温度敏感性}
-      & V3 ($T=0.0$) & 6,144 & \texttt{stop} & — & 3,901 & 561 & 均分 \textbf{8.90}（含表格） \\
-      & V3 ($T=0.3$) & 6,144 & \texttt{stop} & — & 5,170 & 558 & 均分 \textbf{8.90}（含表格） \\
-      & V3 ($T=0.8$) & 6,144 & \texttt{stop} & — & 4,516 & 645 & 均分 \textbf{8.90}（含表格） \\
+      & V3 ($T=0.0$) & 6,144 & \texttt{stop} & — & 3,901 & 561 & 均分 8.90（含表格） \\
+      & V3 ($T=0.3$) & 6,144 & \texttt{stop} & — & 5,170 & 558 & 均分 8.90（含表格） \\
+      & V3 ($T=0.8$) & 6,144 & \texttt{stop} & — & 4,516 & 645 & 均分 8.90（含表格） \\
     \midrule
     \multirow{4}{*}{字数陷阱消融}
       & V3-Strict-MicroCount & 1,600 & \texttt{length} & 2,610 & 1,600 & \textbf{0} & \color{DeepOrange}思考耗尽，正文截断 \\
       & V3-Strict-MicroCount & 4,096 & \texttt{length} & 9,692 & 4,096 & \textbf{0} & \color{DeepOrange}4K 预算仍被计数耗尽 \\
-      & V3-Semantic-Length & 1,600 & \texttt{length} & 4,366 & 1,600 & \textbf{0} & \color{DeepOrange}推理模型预算不足截断 \\
+      & V3-Semantic-Length & 1,600 & \texttt{length} & 4,366 & 1,600 & \textbf{0} & \color{DeepOrange}推理预算不足截断 \\
       \rowcolor{LightOrange}
       & \textbf{V3-Semantic-Length} & \textbf{6,144} & \textbf{\texttt{stop}} & 5,575 & \textbf{2,322} & \textbf{496} & \textbf{正常收敛，完整输出} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-这组受控实验揭示了两条鲜活的实战经验：第一，\textbf{强结构化提示词能够充当高温度采样下的“质量稳定锚”}——即便把采样温度拉高至富有发散性的 $T=0.8$，V3 依然严格遵守四章节与 4$\times$3 表格约束，五维评分纹丝不动保持 8.90 分，仅正文长度略增至 645 字；第二，\textbf{推理模型对微观逐字计数约束高度敏感}——当提示词叠加以字符为单位的多重硬阈值时，模型在 \texttt{reasoning} 阶段反复模拟草稿、逐字清点、推翻重写，直至狂飙 9,692 个思考字符、吃光 4,096 \texttt{completion\_tokens} 仍未能吐出正文第一字；而软化为语义级篇幅指导后，仅需 2,322 \texttt{completion\_tokens} 即自然收敛并产出高质量正文。
+数据表明：（1）在 $T=0.0, 0.3, 0.8$ 三档温度下，V3 均分稳定在 8.90 且均保留四章节与 4$\times$3 表格，仅 $T=0.8$ 时正文略增至 645 字，说明明确的结构模板能有效约束高温度采样方差；（2）在多重硬字数阈值下，推理模型在 \texttt{reasoning} 阶段反复逐字清点与重写，直至生成 9,692 个思考字符、耗尽 4,096 \texttt{completion\_tokens} 仍未输出正文；改为语义篇幅指导并配足预算后，仅用 2,322 \texttt{completion\_tokens} 即正常结束并输出完整内容。
 
-\subsection{个人总结与实践反思}
+\subsection{实践一小结}
+\label{sec:exp1_summary}
 
-通过实践一的递进设计与扩展消融，我深刻体会到：提示词工程绝非“写得越长越严苛就越好”，而是一项\textbf{兼顾认知对齐、格式可控与计算成本的系统工程}。简单提示词（V1）把决定权完全交给模型先验，适合开放式头脑风暴却难以用于教学或生产交付；角色与任务提示词（V2）能够迅速锚定视角与信息范围，但若缺少结构模板则容易产出单调的大段文字；完整工程化提示词（V3）通过“背景—核心任务—硬性边界—结构化输出”四要素协同，在三大家族模型上一致取得了最高评分与最佳教学可用性。同时，面向新一代推理型大模型，必须规避逐字逐句的微观计数陷阱，把语义引导留在提示词中，把刚性的字数裁剪与格式校验交给程序代码执行——这也自然引出了后续智能体架构中“提示词与程序代码协同边界”的核心命题。
+本组实验观察到三点规律：首先，在受众、任务要点、约束边界与输出模板四者中，缺少版式约束会导致压缩篇幅时版面退化（V2），而补齐表格与章节结构后三家族模型均获得最高评价（V3）；其次，面向推理型大模型应避免嵌套式微观逐字计数约束，改用语义篇幅指导并预留充足 \texttt{max\_tokens} 预算；最后，刚性的字符数截断与格式校验应下沉给下游程序代码处理，与后续智能体架构中的软硬职责分工保持一致。

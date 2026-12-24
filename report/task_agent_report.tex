@@ -73,6 +73,9 @@
   frame=tb,
   framerule=0.5pt,
   rulecolor=\color{CodeRule},
+  columns=fullflexible,
+  keepspaces=true,
+  literate={-}{-}1,
   breaklines=true,
   breakatwhitespace=false,
   showstringspaces=false,
@@ -164,13 +167,13 @@
 
 \vspace{2pt}
 {\small\setstretch{1.20}
-\noindent{\bfseries\color{DeepBlue} 摘\quad 要：}大语言模型（LLM）应用开发正从“单轮自然语言提问”演进为“提示词工程 + 上下文工程 + Agent Skills 技能模块化 + Harness Engineering 可控运行底座”的系统工程。针对课程两份核心讲义（《大语言模型时代的提示词工程与智能体开发》与《从 Skill 到 Harness Engineering》）及基于 API 脚本完成 IMDB 情感分类的综合要求，本项目坚持\textbf{“以自主编写的可运行 Python 工程脚本落地全部实验，而非停留在纯文本提示词构想”}，基于同济大学人工智能服务平台（OpenAI 兼容接口 \texttt{https://agi.tongji.edu.cn/v1}）调用 \texttt{DeepSeek-V4.1-Flash}、\texttt{Qwen4-35B-A3B} 与 \texttt{GLM-5.3-Flash} 完成全链路实证与 14 组全矢量可视化分析。
+\noindent{\bfseries\color{DeepBlue} 摘\quad 要：}针对课程两份核心讲义（《大语言模型时代的提示词工程与智能体开发》与《从 Skill 到 Harness Engineering》）及基于 API 脚本完成 IMDB 情感分类的实践要求，本项目编写了完整的 Python 实验与智能体运行脚本，基于同济大学人工智能服务平台（OpenAI 兼容接口 \texttt{https://agi.tongji.edu.cn/v1}）调用 \texttt{DeepSeek-V4.1-Flash}、\texttt{Qwen4-35B-A3B} 与 \texttt{GLM-5.3-Flash} 完成全流程实证与 14 组矢量图表分析。
 
-在\textbf{课后实践一（基础提示词优化）}中，围绕“介绍人工智能”设计简单基线（V1）、角色与任务（V2）及包含背景/约束/表格格式/完成标准的完整工程版（V3）。跨三家族模型实测证实优化增益稳定泛化：\texttt{DeepSeek-V4.1-Flash} 五维均分由 8.10 升至 \textbf{8.90}，\texttt{Qwen4-35B-A3B} 由 8.10 升至 \textbf{8.80}，\texttt{GLM-5.3-Flash} 由 8.40 升至 \textbf{8.80}；在 $T \in \{0.0, 0.3, 0.8\}$ 温度扫描中 V3 均分始终保持 8.90。受控消融定量揭示了推理模型在严苛逐句字数阈值下耗尽 4,096 Token 截断为空的机理，确立了“语义篇幅指导 + 充裕预算”的调优准则。
+在\textbf{课后实践一（基础提示词优化）}中，围绕“介绍人工智能”设计简单基线（V1）、角色与任务（V2）及包含背景/约束/表格格式/完成标准的工程版（V3）。三家族模型测试显示 V3 均取得各自最高分且表现接近（8.80--8.90）：\texttt{DeepSeek-V4.1-Flash} 由 8.10 升至 8.90，\texttt{Qwen4-35B-A3B} 由 8.10 升至 8.80，\texttt{GLM-5.3-Flash} 由 8.40 升至 8.80；在 $T \in \{0.0, 0.3, 0.8\}$ 温度扫描中，V3 均分稳定在 8.90。受控消融定量复现了推理模型在逐句硬字数阈值下耗尽 4,096 Token 截断为空的现象，验证了语义篇幅指导与充裕预算配置的有效性。
 
-在\textbf{课后实践二（智能体系统设计）}与\textbf{进阶升级（Agent Skills 与 Harness Engineering）}中，构建了企业销售数据分析智能体 \textbf{SalesPilot}，配套 2025 年 128 笔订单（4,907.07 万元）的 SQLite 沙盒库、五模块 System Prompt、6 个强类型 Function Calling 工具、后端 RBAC 鉴权、手机号强制脱敏、三层注入防御与 HITL 审批工单，在 12 项端到端测试中取得 \textbf{12/12（100\%）通过率}；受控安全消融证实仅靠提示词软约束在 5 项高危场景中安全率仅 \textbf{60.0\%}，纵深防御将其推升至 \textbf{100.0\%（+40.0 pp）}。进一步遵照开放规范构建 3 个 \texttt{SKILL.md + references/} 技能包与独立 \texttt{Verifier} 反馈闭环 Harness：渐进式披露实测节省 \textbf{52.74\%} 上下文 Token（10 技能外推省 \textbf{71.18\%}），8 例路由达 \textbf{100\%}，4 例故障注入全部通过，真实 API 三组受控消融证实严格达标率沿“无 Skill 无验证 \textbf{75.0\%} $\to$ +Skill \textbf{87.5\%} $\to$ +Skill+Harness 闭环 \textbf{100.0\%}”单调跃升，错误误接受率清零至 \textbf{0.0\%}。
+在\textbf{课后实践二（智能体系统设计）}与\textbf{进阶升级（Agent Skills 与 Harness Engineering）}中，实现了企业销售数据分析智能体 \textbf{SalesPilot}，配套 2025 年 128 笔订单（净额 4,907.07 万元）的 SQLite 数据库、五模块 System Prompt、6 个参数化 Function Calling 工具、后端 RBAC 鉴权、手机号掩码脱敏、注入预检与 HITL 审批工单，在 12 项端到端测试中全部通过（12/12）；安全架构消融表明，即便对齐模型挡住了 3 项直接与混淆注入，在合法角色调用客户明细与管理员删库场景下，缺少后端硬约束仍会导致明文手机号暴露与物理删库（安全率 3/5 $\to$ 5/5）。进一步按开放规范构建 3 个 \texttt{SKILL.md + references/} 技能包与独立 \texttt{Verifier} 反馈闭环 Harness：渐进式披露减少 \textbf{52.74\%} 技能上下文 Token（10 技能外推减少 \textbf{71.18\%}），8 例路由全部命中，4 例故障注入断言通过；真实 API 三组消融中，业务事实正确率均为 8/8，而审计溯源格式合规率沿“无 Skill 无验证 75.0\% $\to$ +Skill 87.5\% $\to$ +Skill+Harness 闭环 100.0\%”逐级提升。
 
-在\textbf{课后实践三（职责划分）}中，基于“确定性需求 $\times$ 风险等级”决策象限完成 8 项核心功能的四层归类、热力可视化与工程映射。在\textbf{附加任务（IMDB API 情感分类）}中，编写并发限流与断点缓存脚本，从官方 \texttt{stanfordnlp/imdb} 测试集双向分层无泄露抽取 120 条影评，与 25,000 训练集传统监督基线（NB / LR / LinearSVC，最高 93.33\%）横向对比：零样本 \texttt{Qwen4-35B-A3B}（0.511 s/条）与 \texttt{DeepSeek-V4.1-Flash} 均达 \textbf{96.67\%}，4-shot 达 \textbf{97.50\%（+4.17 pp）}；Structured Rubric 达成 \textbf{100\% 严格 JSON 合规}，口述置信度分离度达 \textbf{0.253}（正确 0.948 vs 错误 0.695）；长度门控级联在保 97.50\% 峰值精度下省 32.0\% Token 且提速 40.1\%，置信度门控 HITL（$\tau=0.85$）仅转人工复核 8.33\% 即可拦截全部 4/4 错分。
+在\textbf{课后实践三（职责划分）}中，基于“确定性需求 $\times$ 风险等级”框架完成 8 项核心功能的四层归类、权重热力可视化与工程映射。在\textbf{附加任务（IMDB API 情感分类）}中，编写并发限流与断点缓存脚本，从官方 \texttt{stanfordnlp/imdb} 测试集按标签与词长分层抽取 120 条影评，与 25,000 训练集传统监督基线（NB 89.17\%、LR 91.67\%、LinearSVC 93.33\%）横向对比：零样本 \texttt{Qwen4-35B-A3B}（0.511 s/条）与 \texttt{DeepSeek-V4.1-Flash} 均达 96.67\%，4-shot 达 97.50\%（McNemar 检验显著高于 LR，$p=0.039$；与零样本相差 1 例，不具统计显著性，$p=1.00$）；Structured Rubric 全部通过 JSON 校验，口述置信度在正确与错误样本间均值分别为 0.948 与 0.695；长度门控级联在保持 97.50\% 准确率下减少 32.0\% Token 与 40.1\% 延迟，事后门控点 $\tau=0.85$ 与 2 折交叉验证（折外覆盖率 93.33\%、自动部分准确率 99.11\%）共同验证了置信度路由的实用价值。
 
 \vspace{3pt}
 \noindent{\bfseries\color{DeepBlue} 关键词：}提示词工程；上下文工程；Agent Skills；Harness Engineering；企业级智能体；Function Calling；OWASP 纵深防御；职责划分；IMDB 情感分类；置信度校准

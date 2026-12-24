@@ -208,7 +208,7 @@ def fig14_routing_and_loop() -> None:
     ax2.set_yticklabels(tasks, fontsize=8.5, fontweight="bold")
     ax2.invert_yaxis()
     max_lat = max(lat_a + lat_b + lat_c)
-    ax2.set_xlim(0, max_lat * 1.35)
+    ax2.set_xlim(0, max_lat * 1.52)
     ax2.set_xlabel("单任务端到端执行耗时（秒，右侧标注严格验收状态 PASS/FAIL）", fontsize=8.8)
     ax2.set_title(
         f"A / B / C 逐任务耗时与严格验收对照（A:6/8 → B:7/8 → C:8/8）",

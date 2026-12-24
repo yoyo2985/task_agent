@@ -4,7 +4,7 @@
 > **调用平台**：同济大学人工智能服务平台（OpenAI 兼容接口 `https://agi.tongji.edu.cn/v1`）  
 > **评测模型矩阵**：`DeepSeek-V4.1-Flash`、`Qwen4-35B-A3B`、`GLM-5.3-Flash`（叠加 25k 传统监督学习基线）
 
-本项目完整实现了课程两份核心讲义（《大语言模型时代的提示词工程与智能体开发》与《从 Skill 到 Harness Engineering》）的全部实践与 API 情感分类附加任务，包含 10 个自研 Python 工程脚本、3 个开放规范 `SKILL.md` 技能包、真实 SQLite 沙盒销售数据库、实验日志 JSON 留档、14 组出版级蓝橙矢量 PDF 图表，以及使用 XeLaTeX 编译生成的 **45 页纯学术风格实验报告书** [report/task_agent_report.pdf](report/task_agent_report.pdf)。
+本项目完整实现了课程两份核心讲义（《大语言模型时代的提示词工程与智能体开发》与《从 Skill 到 Harness Engineering》）的全部实践与 API 情感分类附加任务，包含 11 个自研 Python 工程与统计检验脚本、3 个开放规范 `SKILL.md` 技能包、真实 SQLite 沙盒销售数据库、实验日志 JSON 留档、14 组出版级蓝橙矢量 PDF 图表，以及使用 XeLaTeX 编译生成的 **40 页纯学术风格实验报告书** [report/task_agent_report.pdf](report/task_agent_report.pdf)。
 
 ---
 

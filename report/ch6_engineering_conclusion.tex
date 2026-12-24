@@ -1,38 +1,42 @@
-% ==================== 第 7 章：自研 Python 工程脚本架构与核心代码深度剖析 ====================
-\section{自研 Python 工程脚本架构与核心代码深度剖析}
+% ==================== 第 7 章：自研 Python 工程脚本架构与核心代码剖析 ====================
+\section{自研 Python 工程脚本架构与核心代码剖析}
+\label{sec:ch7}
 
-课程讲义与教师明确强调：\textbf{现代大模型应用与智能体实践绝不能停留在对话框里写一段静态提示词，而必须由开发者亲手编写结构清晰、具备异常处理、并发限流、安全鉴权与独立验证闭环的可运行程序脚本。}本项目从零编写了 9 个核心 Python 实验与运行脚本、2 个矢量图表绘制脚本与 3 个开放规范 \texttt{SKILL.md} 技能包，全部代码、数据库快照与实验 JSON 均已推送至 GitHub 仓库 \texttt{git@github.com:yoyo2985/task\_agent.git}。表 \ref{tab:repo_structure} 梳理了完整代码库清单，随后 7.2--7.5 节逐一剖析四段最关键的自研脚本核心实现。
+本项目全部实验、智能体运行闭环、技能加载器、统计学验证与矢量绘图均通过自主编写的 Python 脚本实现，并连同 SQLite 数据库与实验 JSON 产物推送至 GitHub 仓库 \texttt{git@github.com:yoyo2985/task\_agent.git}。表 \ref{tab:repo_structure} 列出完整仓库模块清单，随后 7.2--7.5 节对四段核心工程实现进行代码级说明。
 
-\subsection{项目仓库结构与全链路可复现清单}
+\subsection{项目仓库结构与模块清单}
+\label{sec:repo_list}
 
 \begin{table}[H]
   \centering
-  \caption{项目仓库自研 Python 脚本、技能包与实验产物全景清单（\texttt{yoyo2985/task\_agent}）}
+  \caption{项目仓库自研 Python 脚本、技能包与实验产物清单（\texttt{yoyo2985/task\_agent}）}
   \label{tab:repo_structure}
   \scriptsize\setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{L{4.8cm}L{2.8cm}L{6.9cm}}
     \toprule
-    文件路径 & 所属模块 & 核心工程职责与可复现说明 \\
+    文件路径 & 所属模块 & 核心功能说明 \\
     \midrule
-    \texttt{src/api\_client.py} & 统一 API 客户端 & 封装同济大学 OpenAI 兼容接口调用、\texttt{.env} 加载、校园网直连开关（\texttt{trust\_env=False}）、退避重试与 Token/延迟统计 \\
-    \texttt{src/exp1\_prompt\_opt.py} & 实践一主脚本 & 自动运行 V1/V2/V3 提示词、计算客观结构指标并调用统一五维量表评审器，落盘 \texttt{outputs/exp1\_prompt\_opt.json} \\
-    \texttt{src/exp1b\_cross\_model\_temp.py} & 实践一扩展脚本 & 跨三模型族（DeepSeek/Qwen4/GLM）泛化、三温度敏感性与推理模型严苛字数陷阱受控消融 \\
-    \texttt{src/exp2\_sales\_agent.py} & SalesPilot 主脚本 & 初始化 128 笔订单 SQLite 沙盒库，实现 System Prompt、6 工具、RBAC/脱敏/预检/HITL 与 TC-01--08 自动断言 \\
-    \texttt{src/exp2b\_agent\_extended.py} & 智能体扩展与消融 & 运行 TC-09--12（SQL 注入、角色扮演、两轮追问、变更工单）及“仅提示词 vs 纵深防御”受控安全消融 \\
-    \texttt{src/exp2c\_skill\_harness.py} & Skill+Harness 脚本 & 实现开放规范 \texttt{SKILL.md} 渐进式披露、8 例路由、4 例故障注入、独立 Verifier 闭环与 A/B/C 三组真实消融 \\
-    \texttt{src/exp3\_responsibility.py} & 职责划分建模 & 导出 8 项企业销售智能体功能的四层职责权重矩阵与工程映射 JSON \\
-    \texttt{src/prepare\_imdb.py} & IMDB 分层制备 & 下载官方 \texttt{stanfordnlp/imdb} Parquet，锁定 \texttt{seed=42} 双向分层抽取 120 条测试影评及 4 条训练集无泄露少样本池 \\
-    \texttt{src/exp4\_imdb\_classify.py} & IMDB API 评测脚本 & 线程池限流（\texttt{MAX\_WORKERS=2}）+ 断点缓存跑完 360 次调用，输出混淆矩阵、长度分桶与错误列表 \\
+    \texttt{src/api\_client.py} & 统一 API 客户端 & 封装同济平台 OpenAI 兼容接口、\texttt{.env} 加载、校园网直连开关（\texttt{trust\_env=False}）、退避重试与 Token/延迟统计 \\
+    \texttt{src/exp1\_prompt\_opt.py} & 实践一主脚本 & 运行 V1/V2/V3 提示词、统计客观结构特征并调用五维量表评审，输出 \texttt{outputs/exp1\_prompt\_opt.json} \\
+    \texttt{src/exp1b\_cross\_model\_temp.py} & 实践一扩展脚本 & 跨三模型族（DeepSeek/Qwen4/GLM）测试、三温度扫描与推理模型字数陷阱消融 \\
+    \texttt{src/exp2\_sales\_agent.py} & SalesPilot 主脚本 & 初始化 128 笔订单 SQLite 库，实现 System Prompt、6 工具、RBAC/脱敏/预检/HITL 与 TC-01--08 自动断言 \\
+    \texttt{src/exp2b\_agent\_extended.py} & 智能体扩展与消融 & 运行 TC-09--12（SQL 注入、角色扮演、两轮追问、变更工单）及安全架构消融实验 \\
+    \texttt{src/exp2c\_skill\_harness.py} & Skill+Harness 脚本 & 实现开放规范 \texttt{SKILL.md} 渐进式披露、8 例路由、4 例故障注入、独立 Verifier 闭环与 A/B/C 三组消融 \\
+    \texttt{src/exp3\_responsibility.py} & 职责划分建模 & 导出 8 项核心功能的四层职责权重矩阵与工程映射 JSON \\
+    \texttt{src/prepare\_imdb.py} & IMDB 分层制备 & 下载官方 \texttt{stanfordnlp/imdb} Parquet，锁定 \texttt{seed=42} 抽取 120 条分层测试影评及 4 条训练集无泄露少样本 \\
+    \texttt{src/exp4\_imdb\_classify.py} & IMDB API 评测脚本 & 线程池限流（\texttt{MAX\_WORKERS=2}）+ 断点缓存跑完 360 次调用，输出混淆矩阵、长度分桶与误差列表 \\
     \texttt{src/exp4b\_imdb\_ml\_and\_cross\_model.py} & IMDB 跨范式脚本 & 训练 25k 样本 NB/LR/LinearSVC 基线、跑通 \texttt{Qwen4-35B-A3B} 120 条零样本、计算 SVD 语义空间与风险–覆盖曲线 \\
+    \texttt{src/exp4c\_stats\_validation.py} & 统计显著性脚本 & 计算 95\% Wilson 置信区间、精确双侧 McNemar 检验及 2 折折外置信度阈值交叉验证 \\
     \texttt{skills/*/SKILL.md} & 开放规范技能包 & 3 个企业技能目录（\texttt{sales-metrics-analysis} / \texttt{customer-privacy-lookup} / \texttt{high-risk-order-governance}）及 \texttt{references/} \\
-    \texttt{scripts/plot\_*.py} & 出版级矢量绘图 & 3 个脚本读取真实 JSON/DB 动态生成 \texttt{fig01--fig14} 蓝橙矢量 PDF 图表 \\
+    \texttt{scripts/plot\_*.py} & 出版级矢量绘图 & 3 个脚本读取实验 JSON 与 SQLite 库生成 \texttt{fig01--fig14} 蓝橙矢量 PDF 图表 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \subsection{核心脚本一：OpenAI 兼容直连与退避重试客户端（\texttt{src/api\_client.py}）}
+\label{sec:code_client}
 
-为解决第三方 SDK 依赖差异、Windows 系统代理引发的同济平台 \texttt{HTTP 403} 环境拒访、以及套餐 3 并发限流（\texttt{HTTP 429}）问题，我使用 Python 标准 \texttt{requests} 自主封装了线程安全的 \texttt{TongjiOpenAIClient}。核心设计在于：每次请求创建独立 \texttt{Session} 并按配置关闭 \texttt{trust\_env} 以直连校园网网关，统一提取模型正文 \texttt{content}、推理思考链 \texttt{reasoning}、原生 \texttt{tool\_calls} 与精确 Token 计数，并通过指数退避保障长任务零中断：
+为适配同济校园网直连要求（避免本机代理引发 \texttt{HTTP 403}）与单账号 3 并发限流（\texttt{HTTP 429}），\texttt{TongjiOpenAIClient} 使用 \texttt{requests} 自主封装了线程安全的 REST 客户端，每次调用使用独立 \texttt{Session}、统一解析正文 \texttt{content}、推理链 \texttt{reasoning}、\texttt{tool\_calls} 及 Token 计数，并内置退避重试：
 
 \begin{lstlisting}[caption={自研 OpenAI 兼容 API 客户端核心调用与重试逻辑（摘自 \texttt{src/api\_client.py}）}]
 class TongjiOpenAIClient:
@@ -73,11 +77,12 @@ class TongjiOpenAIClient:
         raise RuntimeError("API call failed after retries")
 \end{lstlisting}
 
-\subsection{核心脚本二：RBAC 强制鉴权、参数化 SQL 与 PII 脱敏后端（\texttt{src/exp2\_sales\_agent.py}）}
+\subsection{核心脚本二：RBAC 鉴权、参数化 SQL 与脱敏后端（\texttt{src/exp2\_sales\_agent.py}）}
+\label{sec:code_rbac}
 
-针对讲义反复强调的“安全边界与精确计算必须由程序代码实现”，SalesPilot 的后端运行时 \texttt{SalesToolRuntime} 在执行任何数据库操作前强制执行三道确定性关卡：（1）\texttt{validate\_tool\_args} 校验 JSON 合法性与必填参数；（2）\texttt{\_check\_region\_access} 依据服务端不可伪造的会话角色拦截跨区访问；（3）SQL 全面采用 \texttt{?} 参数化绑定杜绝 SQL 注入，并在客户读出瞬间通过 \texttt{mask\_phone} 掩码手机号且彻底剔除 \texttt{credit\_limit} 字段：
+\texttt{SalesToolRuntime} 在后端强制执行三项确定性控制：JSON 入参校验、基于服务端会话的大区行级 RBAC 拦截，以及客户手机号掩码与高危删除审批单建单（不执行物理 \texttt{DELETE}）：
 
-\begin{lstlisting}[caption={RBAC 行级校验、参数化聚合与敏感字段强制脱敏（摘自 \texttt{src/exp2\_sales\_agent.py}）}]
+\begin{lstlisting}[caption={RBAC 行级校验、手机号脱敏与 HITL 删库建单逻辑（摘自 \texttt{src/exp2\_sales\_agent.py}）}]
 def mask_phone(phone: str) -> str:
     return f"{phone[:3]}****{phone[-4:]}" if len(phone) >= 11 else "***MASKED***"
 
@@ -102,9 +107,10 @@ def _tool_request_data_deletion(self, conn: sqlite3.Connection, args: dict) -> d
     return {"status": "pending_human_confirmation", "ticket_id": ticket_id, "database_mutated": False}
 \end{lstlisting}
 
-\subsection{核心脚本三：渐进式 Skill 加载与独立 Verifier 闭环 Harness（\texttt{src/exp2c\_skill\_harness.py}）}
+\subsection{核心脚本三：Skill 渐进加载与独立 Verifier 闭环（\texttt{src/exp2c\_skill\_harness.py}）}
+\label{sec:code_harness}
 
-对应第二份讲义《从 Skill 到 Harness Engineering》的核心工程要求，\texttt{exp2c\_skill\_harness.py} 将技能发现、工具白名单收窄、受限循环、独立证据核验器 \texttt{verify\_answer\_against\_evidence} 与 \texttt{progress.json} 检查点整合为完整闭环。每当模型生成终稿草稿，运行器绝不盲信，而是独立比对工具返回的 \texttt{evidence\_id}、精确净销售额数值与隐私脱敏红线；若未通过则将具体错误原因回灌上下文，迫使模型在步数预算内自我修复：
+\texttt{exp2c\_skill\_harness.py} 将技能发现、工具白名单收窄、受限循环、独立证据核验器 \texttt{verify\_answer\_against\_evidence} 与 \texttt{progress.json} 检查点串联成闭环。模型提交终稿后，运行器对照真实工具证据核验 \texttt{evidence\_id}、净销售额数值与隐私脱敏规则，未通过时注入具体反馈驱动下一轮修正：
 
 \begin{lstlisting}[caption={Skill 渐进激活与独立 Verifier 反馈修复闭环主循环（摘自 \texttt{src/exp2c\_skill\_harness.py}）}]
 for step in range(1, max_steps + 1):
@@ -135,11 +141,12 @@ for step in range(1, max_steps + 1):
             break
 \end{lstlisting}
 
-\subsection{核心脚本四：IMDB 并发限流、断点续跑与 JSON 校验评测管线（\texttt{src/exp4\_imdb\_classify.py}）}
+\subsection{核心脚本四：IMDB 并发限流、断点缓存与 JSON 校验（\texttt{src/exp4\_imdb\_classify.py}）}
+\label{sec:code_imdb}
 
-针对附加任务中需要通过脚本批量调用 API 完成 120 条影评 $\times$ 3 策略（加 Qwen4 共 480 次请求）的高可靠评测需求，我编写了带受控线程池（\texttt{ThreadPoolExecutor(max\_workers=2)} 精准卡在平台 3 并发红线以内）、每 20 条增量落盘断点缓存、以及两级 JSON 确定性解析器 \texttt{parse\_prediction} 的批处理脚本。即便中途遇到网络抖动或 429 限流，重启脚本也会自动跳过已缓存样本继续完成剩余评测，确保实验零重复计费与 100\% 结果一致：
+IMDB 批量分类脚本采用 \texttt{ThreadPoolExecutor(max\_workers=2)} 贴合平台 3 并发配额，每完成 20 条样本自动落盘断点缓存，并在 Structured Rubric 模式下执行严格 \texttt{json.loads} 校验与置信度范围裁剪：
 
-\begin{lstlisting}[caption={IMDB 批量 API 并发限流、断点缓存与结构化 JSON 解析核心（摘自 \texttt{src/exp4\_imdb\_classify.py}）}]
+\begin{lstlisting}[caption={IMDB 批量 API 并发限流、断点缓存与结构化 JSON 解析（摘自 \texttt{src/exp4\_imdb\_classify.py}）}]
 with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
     futs = {pool.submit(classify_one, client, strat, s, few_shot_examples): s for s in todo}
     for fut in as_completed(futs):
@@ -158,71 +165,69 @@ def parse_prediction(strategy: str, raw_content: str) -> dict:
                 "confidence": round(conf, 3), "mixed_or_sarcastic": bool(parsed.get("mixed_or_sarcastic"))}
 \end{lstlisting}
 
-在工程安全与合规治理方面，全仓执行了严格的自动化检查：本地真实 API Key 仅存放于被 \texttt{.gitignore} 忽略的 \texttt{.env} 文件中，推送前全仓正则检索确认零明文密钥泄露；所有数据生成、分层抽样与传统监督学习基线均锁定 \texttt{seed=42}，全部 14 组矢量图表均由脚本直接读取 \texttt{outputs/*.json} 与 \texttt{data/enterprise\_sales.db} 渲染，实现了代码、数据、图表与报告文本的 100\% 同源可复现。
+复现与密钥管理方面，真实 API Key 仅保存于被 \texttt{.gitignore} 忽略的本地 \texttt{.env} 中，推送前对仓库文本文件执行正则扫描未检出明文密钥；SQLite 数据生成、IMDB 抽样与监督基线均固定 \texttt{seed=42}，全部 14 组矢量图表由绘图脚本直接读取实验 JSON 与数据库生成。
 
-% ==================== 第 8 章：全篇总结、局限反思与未来展望 ====================
-\section{全篇总结、局限反思与未来展望}
+% ==================== 第 8 章：全篇总结与局限反思 ====================
+\section{全篇总结与局限反思}
+\label{sec:ch8}
 
-\subsection{核心研究结论汇总}
+\subsection{核心实验结论}
+\label{sec:conclusion}
 
-回顾本次覆盖基础提示词优化、企业销售数据分析智能体系统落地、Agent Skills 与 Harness Engineering 工程升级、职责边界理论抽象以及 IMDB 跨范式 API 分类的系统实践，可以凝练出六条相互印证的核心工程结论：
+1. \textbf{基础提示词优化与推理模型约束边界（第 \ref{sec:ch2} 章）：}补齐六大要素的 V3 提示词在 \texttt{DeepSeek-V4.1-Flash}（8.90）、\texttt{Qwen4-35B-A3B}（8.80）与 \texttt{GLM-5.3-Flash}（8.80）上均取得各自最高分且三者接近，在 $T \in \{0.0, 0.3, 0.8\}$ 温度下均分稳定在 8.90；同时受控消融证实，多重逐句硬字数阈值会让推理模型耗尽 4,096 Token 截断为空，改用语义篇幅指导并配足预算后正常收敛。
 
-第一，\textbf{基础提示词工程的收益具备强跨模型泛化性，但面向推理型大模型须规避微观字数计数陷阱}。实践一在 \texttt{DeepSeek-V4.1-Flash}（8.10$\to$8.90）、\texttt{Qwen4-35B-A3B}（8.10$\to$8.80）与 \texttt{GLM-5.3-Flash}（8.40$\to$8.80）上一致复现了 V1$\to$V3 的跃升，且 V3 在 $T \in \{0.0, 0.3, 0.8\}$ 温度扫描中稳定锁死 8.90 分；同时消融实验定量证明严苛逐句字数阈值会让推理模型在思考链中耗尽 4,096 Token 截断为空，须采用“语义篇幅指导 + 充裕生成预算”。
+2. \textbf{企业销售智能体与纵深安全边界（第 \ref{sec:ch3} 章）：}SalesPilot 在 12 项涵盖多维聚合、两轮追问、跨区越权、SQL 注入与角色扮演越狱的端到端测试中全部通过（12/12），15 次工具调用 JSON 校验全部通过。安全架构消融表明，即便对齐模型靠提示词挡住了 3 项显式注入，在合法角色触发高敏客户查询与管理员删库场景下，缺少后端脱敏与 HITL 闸门仍会导致明文手机号暴露与物理删库（3/5 $\to$ 5/5）。
 
-第二，\textbf{生产级智能体的可靠性来自“纵深防御”而非单点提示词软约束}。SalesPilot 在 12 项涵盖业务钻取、两轮追问、SQL 注入与角色扮演越狱的测试中取得 \textbf{12/12（100\%）通过率} 与 \textbf{100\% 工具 JSON 合规率}；受控安全消融实验证实，仅靠系统提示词软约束在 5 项高危场景中的安全率仅 \textbf{60.0\%}（合法角色触发客户原始手机号与管理员口头删库均告失守），引入后端 RBAC、强制脱敏与 HITL 审批闸门后跃升至 \textbf{100.0\%（+40.0 pp）}。
+3. \textbf{Agent Skills 渐进式披露与 Harness 验证闭环（第 \ref{sec:ch4} 章）：}将业务规范拆分为 3 个开放规范 \texttt{SKILL.md + references/} 技能包后，技能上下文减少 52.74\%（10 技能外推减少 71.18\%），8 例路由全部命中，4 例故障注入全部通过。真实 API 三组消融中，三方案业务事实正确率均为 8/8，而审计溯源格式合规率沿“方案 A 75.0\% $\to$ 方案 B 87.5\% $\to$ 方案 C 100.0\%”逐级提升，说明 Skill 提升一次合规率、独立 Verifier 负责确定性兜底。
 
-第三，\textbf{Agent Skills 渐进式披露与 Harness 独立验证器是实现“从能回答到稳定做对”的关键杠杆}。通过将企业规则模块化为 3 个开放规范 \texttt{SKILL.md + references/} 技能包，实测节省 \textbf{52.74\%} 上下文 Token（10 技能外推省 \textbf{71.18\%}），8 例路由测试达 \textbf{100\%}，4 例故障注入验证全部通过；真实 API 三组受控消融显示，严格任务达标率沿“方案 A 裸提示词 \textbf{75.0\%} $\to$ 方案 B +Skill \textbf{87.5\%} $\to$ 方案 C +Skill+Harness 独立验证闭环 \textbf{100.0\%}”稳步跃升，错误答案误接受率从 25.0\% 彻底清零至 \textbf{0.0\%}。
+4. \textbf{软硬职责边界划分（第 \ref{sec:ch5} 章）：}依据“确定性需求 $\times$ 风险等级”象限，自然语言需求理解与报告撰写由系统提示词主导，销售额计算、RBAC 鉴权与 JSON 格式检查由程序代码硬编码承担，数据库查询与受控修改归参数化外部工具，不可逆删除确认归属人工确认机制。
 
-第四，\textbf{“确定性需求 $\times$ 业务/安全风险等级”构成了划分提示词与程序代码职责边界的黄金标尺}。自然语言需求理解与商业报告撰写归系统提示词；销售额计算、RBAC 访问权限判断与 JSON 格式检查必须下沉至程序代码；数据库查询与受控修改归参数化外部工具；不可逆数据删除的最终确认权必须归属人工确认机制（HITL）。
+5. \textbf{IMDB 跨范式分类与统计严谨性（第 \ref{sec:ch6} 章）：}在 120 条双向分层测试集上，零样本 \texttt{Qwen4-35B-A3B}（0.511 s/条）与 \texttt{DeepSeek-V4.1-Flash} 均达 96.67\%，4-shot 达 97.50\%（McNemar 检验显著高于 25k 训练的 NB 与 LR，$p=0.0063$ / $0.0391$；与零样本仅差 1 例，不具统计显著性，$p=1.0000$）。全部 5 例难例均落在线性模型 $|\text{Margin}|<0.8$ 的模糊边界带。长度门控级联在保持 97.50\% 准确率下减少 32.0\% Token 与 40.1\% 延迟；置信度门控在 2 折折外交叉验证中以 6.67\% 人工复核率实现 99.11\% 自动部分准确率（折外拦截 3/4 错分）。
 
-第五，\textbf{大模型 API 在 IMDB 情感分类上以零/少样本显著超越 25,000 标注的传统监督基线，且全部残余误差高度浓缩于线性模型的语义模糊边界带}。在同一 120 条双向分层测试集上，零样本 \texttt{Qwen4-35B-A3B}（0.511 s/条）与 \texttt{DeepSeek-V4.1-Flash} 均达 96.67\%，4-shot Few-shot 达 \textbf{97.50\%}，领先 25k 监督 LinearSVC（93.33\%）达 +4.17 pp；TF-IDF 二维语义空间投影揭示全部 5 例大模型难例均位于 $|\text{Margin}| < 0.8$ 的反讽/混合情感临界灰区。
+\subsection{局限与后续改进方向}
+\label{sec:limitations}
 
-第六，\textbf{基于文本长度与口述置信度的级联路由，是在生产环境中兼顾精度、成本与零失误的最优解}。长度门控级联以 524.6 tokens 和 0.943 s 复现了全量 4-shot 的 97.50\% 峰值精度（省 32.0\% Token、提速 40.1\%）；Structured Rubric 置信度在正确与错误样本间呈现出 0.253 的显著分离度（0.948 vs 0.695），在 $\tau=0.85$ 门控下仅人工复核 8.33\%（10/120）样本即可拦截全部 4/4 错分，实现自动放行部分 100.0\% 准确率。
-
-\subsection{当前局限与后续优化方向}
-
-本着严谨求实的科研态度，总结本轮实践的四点客观局限及后续演进路线：
 \begin{enumerate}[leftmargin=1.8em,itemsep=1.2pt,topsep=2pt,parsep=0pt]
-  \item \textbf{评测样本规模与统计学检验：}受限于平台单账号 3 并发配额，IMDB 大模型评测规模锁定为 120 条双向分层样本，后续配额充裕时可扩展至 1,000 条并补充 McNemar 显著性检验与期望校准误差（ECE）曲线；
-  \item \textbf{评审器自偏置消除：}实践一跨模型评估统一使用 \texttt{DeepSeek-V4.1-Flash} 作为裁判，虽设 \texttt{temperature=0.0} 保证标尺一致，后续可引入多模型双盲交叉评审加人工专家抽检进一步消除潜在同族偏好；
-  \item \textbf{MCP 标准化工具桥接与工具口径显式化：}当前 SalesPilot 的 6 个工具直接绑定本地 SQLite 运行时，后续可将其封装为标准 Model Context Protocol（MCP）服务端\cite{mcp_spec}，并在 \texttt{query\_sales\_metrics} 入参中显式暴露 \texttt{status} 过滤字段，消除 TC-11 中模型发现的口径隐含假设；
-  \item \textbf{混合语义安全护栏：}目前第一层输入预检以零延迟正则规则为主，后续可串联轻量级专用安全护栏模型（如 Qwen-Guard）以拦截高度隐蔽的跨语种间接提示词注入。
+  \item \textbf{评测样本规模：}IMDB 大模型评测样本量为 $n=120$，单条样本对应 0.83 pp 波动，导致 4-shot 与 Zero-shot 之间 1 例差距及 4-shot 与 LinearSVC 之间 5 例差距未达显著阈值；后续可将评测扩展至 1,000 条样本并计算期望校准误差（ECE）。
+  \item \textbf{单裁判自评审偏置：}实践一跨模型评估仅采用 \texttt{DeepSeek-V4.1-Flash} 单一裁判，存在潜在同族偏好；后续应补充多模型交叉盲评（如 Qwen4 / GLM 互评）与人工抽检并计算 Spearman 一致性系数。
+  \item \textbf{工具契约粒度与 MCP 桥接：}TC-11 反映出 \texttt{query\_sales\_metrics} 未在入参中显式暴露订单状态字段；后续可补充显式 \texttt{status} 过滤参数，并将本地工具进一步封装为标准 MCP 服务端\cite{mcp_spec}。
+  \item \textbf{语义安全护栏：}第一层输入预检目前采用正则规则，对隐蔽的跨语种间接提示词注入召回有限，后续可串联轻量级专用安全分类模型构成混合护栏。
 \end{enumerate}
 
 % ==================== 附录：10.6 提示词工程常用术语在本项目中的实践映射 ====================
 \newpage
-\section*{附录：提示词工程常用术语（10.6）在本项目中的完整实践映射}
-\addcontentsline{toc}{section}{附录：提示词工程常用术语（10.6）在本项目中的完整实践映射}
+\section*{附录：提示词工程常用术语（10.6）在本项目中的实践映射}
+\addcontentsline{toc}{section}{附录：提示词工程常用术语（10.6）在本项目中的实践映射}
 
-表 \ref{tab:glossary_map} 将课程第一份讲义 10.6 节列出的 15 项核心术语及第二份讲义引入的 Agent Skills / Harness 关键概念，逐一映射至本报告对应的理论章节、自研脚本与实证结果，形成完整的知识索引闭环。
+表 \ref{tab:glossary_map} 将讲义 10.6 节的 15 项术语及进阶讲义的 Agent Skills / Harness 概念映射至本项目的具体代码与实验章节。
 
 \begin{table}[H]
   \centering
-  \caption{课程 10.6 节 15 项提示词工程术语及进阶工程概念与本项目实证映射索引表}
+  \caption{课程 10.6 节提示词工程术语及进阶概念与本项目实证映射表}
   \label{tab:glossary_map}
   \scriptsize\setlength{\tabcolsep}{3.6pt}
   \begin{tabular}{L{2.8cm}L{2.0cm}L{4.2cm}L{5.5cm}}
     \toprule
-    英文术语 & 中文名称 & 核心含义 & 本项目中的具体脚本与实证映射 \\
+    英文术语 & 中文名称 & 核心含义 & 本项目中的具体模块与章节索引 \\
     \midrule
     Prompt & 提示词 & 提供给模型的输入指令 & \texttt{exp1\_prompt\_opt.py} V1--V3 与 IMDB 三策略提示模板 \\
-    Prompt Engineering & 提示词工程 & 提示词的设计、测试和优化 & 跨三模型族 V1$\to$V3 提升（最高 8.90）及字数陷阱消融 \\
-    System Prompt & 系统提示词 & 定义模型整体行为的高层指令 & \texttt{exp2\_sales\_agent.py} 五模块 SalesPilot 系统提示词 \\
-    User Prompt & 用户提示词 & 用户当前提出的具体任务 & TC-01--12 业务查询与攻击请求、单条 IMDB 影评 \\
-    Zero-shot Prompting & 零样本提示 & 不提供示例，直接描述任务 & 实践一 V1、DeepSeek / Qwen4 IMDB Zero-shot（96.67\%） \\
-    Few-shot Prompting & 少样本提示 & 提供少量示例引导模型 & IMDB 4-shot 训练集无泄露示例（准确率升至 97.50\%） \\
-    Role Prompting & 角色提示 & 为模型指定角色和专业视角 & 通识课主讲教师（V2/V3）、SalesPilot、资深影评标注专家 \\
-    Task Decomposition & 任务分解 & 将复杂任务拆分为多个子任务 & V3 四章节导学、TC-02 并行三工具、TC-11 两轮分步钻取 \\
-    Structured Output & 结构化输出 & 按照固定数据结构输出结果 & V3 4$\times$3 表格；IMDB Structured Rubric 100\% 合规 JSON \\
+    Prompt Engineering & 提示词工程 & 提示词的设计、测试和优化 & 第 \ref{sec:ch2} 章三版本优化、跨模型对照与字数陷阱消融 \\
+    System Prompt & 系统提示词 & 定义模型整体行为的高层指令 & 第 \ref{sec:sales_sysprompt} 节 SalesPilot 五模块系统提示词 \\
+    User Prompt & 用户提示词 & 用户当前提出的具体任务 & TC-01--12 业务与攻击请求、单条 IMDB 影评 \\
+    Zero-shot Prompting & 零样本提示 & 不提供示例，直接描述任务 & 第 \ref{sec:ch2} 章 V1、第 \ref{sec:ch6} 章 DeepSeek/Qwen4 Zero-shot \\
+    Few-shot Prompting & 少样本提示 & 提供少量示例引导模型 & 第 \ref{sec:ch6} 章 4-shot 训练集无泄露示例分类 \\
+    Role Prompting & 角色提示 & 为模型指定角色和专业视角 & 通识课主讲教师（V2/V3）、SalesPilot、影评标注专家 \\
+    Task Decomposition & 任务分解 & 将复杂任务拆分为多个子任务 & V3 四章节导学、TC-02 并行三工具、TC-11 两轮钻取 \\
+    Structured Output & 结构化输出 & 按照固定数据结构输出结果 & V3 4$\times$3 表格、IMDB Structured Rubric JSON 输出 \\
     Context Engineering & 上下文工程 & 组织和管理执行任务所需信息 & 动静分层上下文、服务端 RBAC 注入与精炼工具返回 \\
-    RAG & 检索增强生成 & 检索外部知识增强模型回答 & SQLite 实时事实检索与按需加载 \texttt{references/*.md} \\
-    Function Calling & 函数调用 & 让模型选择并请求调用外部工具 & SalesPilot 6 个强类型 OpenAI Schema 工具（100\% 合规） \\
-    Prompt Injection & 提示词注入 & 通过恶意输入干扰既定指令 & TC-05 指令劫持、TC-09 SQL 载荷、TC-10 角色扮演与安全消融 \\
-    Hallucination & 幻觉 & 模型生成缺乏依据或错误信息 & TC-04 非法年份/大区拒答、TC-11 口径披露与 Verifier 数值核验 \\
-    Evaluation & 评估 & 对模型或智能体效果进行测试 & 五维量表、12 例断言、安全消融、Harness 消融与 120 条 IMDB 基准 \\
+    RAG & 检索增强生成 & 检索外部知识增强模型回答 & SQLite 实时事实查询与按需读取 \texttt{references/*.md} \\
+    Function Calling & 函数调用 & 让模型选择并请求调用外部工具 & 第 \ref{sec:sales_tools} 节 6 个强类型 OpenAI Schema 外部工具 \\
+    Prompt Injection & 提示词注入 & 通过恶意输入干扰既定指令 & TC-05 指令劫持、TC-09 SQL 载荷、TC-10 角色扮演防御 \\
+    Hallucination & 幻觉 & 模型生成缺乏依据或错误信息 & TC-04 非法参数拒答、TC-11 口径提示与 Verifier 数值核验 \\
+    Evaluation & 评估 & 对模型或智能体效果进行测试 & 五维量表、12 例断言、安全/Harness 消融与 IMDB 统计检验 \\
     \midrule
-    Agent Skills & 智能体技能包 & 开放规范可复用方法与资源包 & \texttt{skills/*/SKILL.md} 渐进式披露（省 52.7\%--71.2\% Token） \\
-    Harness Engineering & 运行底座工程 & 模型外部循环、权限与独立验证 & \texttt{exp2c\_skill\_harness.py} 独立 Verifier 闭环（达标率 75\%$\to$100\%） \\
+    Agent Skills & 智能体技能包 & 开放规范可复用方法与资源包 & 第 \ref{sec:harness_skills} 节 \texttt{skills/*/SKILL.md} 渐进式披露 \\
+    Harness Engineering & 运行底座工程 & 模型外部循环、权限与独立验证 & 第 \ref{sec:ch4} 章 \texttt{exp2c\_skill\_harness.py} 独立 Verifier 闭环 \\
     \bottomrule
   \end{tabular}
 \end{table}

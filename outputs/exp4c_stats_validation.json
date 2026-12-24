@@ -1,0 +1,145 @@
+{
+  "wilson_95_ci": [
+    {
+      "model": "TF-IDF + MultinomialNB",
+      "correct": 107,
+      "n": 120,
+      "accuracy": 0.8917,
+      "ci95_low": 0.8234,
+      "ci95_high": 0.9356
+    },
+    {
+      "model": "TF-IDF + LogisticRegression",
+      "correct": 110,
+      "n": 120,
+      "accuracy": 0.9167,
+      "ci95_low": 0.8534,
+      "ci95_high": 0.9541
+    },
+    {
+      "model": "TF-IDF + LinearSVC",
+      "correct": 112,
+      "n": 120,
+      "accuracy": 0.9333,
+      "ci95_low": 0.8739,
+      "ci95_high": 0.9658
+    },
+    {
+      "model": "Qwen4-35B-A3B (Zero-shot)",
+      "correct": 116,
+      "n": 120,
+      "accuracy": 0.9667,
+      "ci95_low": 0.9174,
+      "ci95_high": 0.987
+    },
+    {
+      "model": "DeepSeek-V4.1-Flash (Zero-shot)",
+      "correct": 116,
+      "n": 120,
+      "accuracy": 0.9667,
+      "ci95_low": 0.9174,
+      "ci95_high": 0.987
+    },
+    {
+      "model": "DeepSeek-V4.1-Flash (Structured)",
+      "correct": 116,
+      "n": 120,
+      "accuracy": 0.9667,
+      "ci95_low": 0.9174,
+      "ci95_high": 0.987
+    },
+    {
+      "model": "DeepSeek-V4.1-Flash (4-shot)",
+      "correct": 117,
+      "n": 120,
+      "accuracy": 0.975,
+      "ci95_low": 0.9291,
+      "ci95_high": 0.9915
+    }
+  ],
+  "mcnemar_exact_tests": [
+    {
+      "model_a": "DeepSeek-V4.1-Flash (4-shot)",
+      "model_b": "DeepSeek-V4.1-Flash (Zero-shot)",
+      "a_only_correct": 1,
+      "b_only_correct": 0,
+      "discordant_pairs": 1,
+      "exact_p_value": 1.0,
+      "significant_005": false
+    },
+    {
+      "model_a": "DeepSeek-V4.1-Flash (4-shot)",
+      "model_b": "DeepSeek-V4.1-Flash (Structured)",
+      "a_only_correct": 1,
+      "b_only_correct": 0,
+      "discordant_pairs": 1,
+      "exact_p_value": 1.0,
+      "significant_005": false
+    },
+    {
+      "model_a": "DeepSeek-V4.1-Flash (4-shot)",
+      "model_b": "TF-IDF + LinearSVC",
+      "a_only_correct": 6,
+      "b_only_correct": 1,
+      "discordant_pairs": 7,
+      "exact_p_value": 0.125,
+      "significant_005": false
+    },
+    {
+      "model_a": "DeepSeek-V4.1-Flash (4-shot)",
+      "model_b": "TF-IDF + LogisticRegression",
+      "a_only_correct": 8,
+      "b_only_correct": 1,
+      "discordant_pairs": 9,
+      "exact_p_value": 0.0391,
+      "significant_005": true
+    },
+    {
+      "model_a": "DeepSeek-V4.1-Flash (4-shot)",
+      "model_b": "TF-IDF + MultinomialNB",
+      "a_only_correct": 11,
+      "b_only_correct": 1,
+      "discordant_pairs": 12,
+      "exact_p_value": 0.0063,
+      "significant_005": true
+    },
+    {
+      "model_a": "DeepSeek-V4.1-Flash (Zero-shot)",
+      "model_b": "TF-IDF + LogisticRegression",
+      "a_only_correct": 7,
+      "b_only_correct": 1,
+      "discordant_pairs": 8,
+      "exact_p_value": 0.0703,
+      "significant_005": false
+    }
+  ],
+  "two_fold_oof_threshold_cv": {
+    "folds": [
+      {
+        "fold": 1,
+        "calibrated_tau": 0.75,
+        "eval_n": 60,
+        "oof_auto_count": 58,
+        "oof_coverage": 0.9667,
+        "oof_auto_accuracy": 0.9828,
+        "oof_errors_caught": 1,
+        "oof_errors_total": 2
+      },
+      {
+        "fold": 2,
+        "calibrated_tau": 0.85,
+        "eval_n": 60,
+        "oof_auto_count": 54,
+        "oof_coverage": 0.9,
+        "oof_auto_accuracy": 1.0,
+        "oof_errors_caught": 2,
+        "oof_errors_total": 2
+      }
+    ],
+    "pooled_oof_coverage": 0.9333,
+    "pooled_oof_review_rate": 0.0667,
+    "pooled_oof_auto_accuracy": 0.9911,
+    "pooled_oof_errors_caught": 3,
+    "total_errors": 4
+  }
+}

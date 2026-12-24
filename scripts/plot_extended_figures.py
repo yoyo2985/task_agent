@@ -360,20 +360,36 @@ def fig10_imdb_ml_vs_llm() -> None:
         ds["structured_rubric"]["accuracy"] * 100,
         ds["few_shot"]["accuracy"] * 100,
     ]
+    # Add exact 95% Wilson CI error bars on Panel (a)
+    d4c = load_json(ROOT / "outputs" / "exp4c_stats_validation.json")
+    ci_map = {r["model"]: (r["ci95_low"] * 100, r["ci95_high"] * 100) for r in d4c["wilson_95_ci"]}
+    model_order = [
+        "TF-IDF + MultinomialNB",
+        "TF-IDF + LinearSVC",
+        "TF-IDF + LogisticRegression",
+        "Qwen4-35B-A3B (Zero-shot)",
+        "DeepSeek-V4.1-Flash (Zero-shot)",
+        "DeepSeek-V4.1-Flash (Structured)",
+        "DeepSeek-V4.1-Flash (4-shot)",
+    ]
+    yerr_lo = [max(0.0, a - ci_map[m][0]) for a, m in zip(accs, model_order)]
+    yerr_hi = [max(0.0, ci_map[m][1] - a) for a, m in zip(accs, model_order)]
+
     bar_cols = [SLATE, SKY, SKY, BLUE, NAVY, ORANGE, RUST]
     x = np.arange(len(names))
     bars = ax1.bar(x, accs, width=0.58, color=bar_cols, edgecolor="white")
-    for b, v in zip(bars, accs):
-        ax1.text(b.get_x() + b.get_width() / 2, v + 0.35, f"{v:.2f}%", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
+    ax1.errorbar(x, accs, yerr=[yerr_lo, yerr_hi], fmt="none", ecolor="#374151", elinewidth=1.1, capsize=3.5, zorder=6)
+    for b, v, eh in zip(bars, accs, yerr_hi):
+        ax1.text(b.get_x() + b.get_width() / 2, v + eh + 0.35, f"{v:.2f}%", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
 
     ax1.axvline(2.5, color=SLATE, linestyle="--", linewidth=1.0)
-    ax1.text(1.0, 100.3, "传统监督学习（25,000 训练样本）", ha="center", fontsize=8.0, color=SLATE, fontweight="bold")
-    ax1.text(4.6, 100.3, "大模型 API（0 / 4 示例）", ha="center", fontsize=8.0, color=NAVY, fontweight="bold")
+    ax1.text(1.0, 102.2, "传统监督学习（25,000 训练样本）", ha="center", fontsize=8.0, color=SLATE, fontweight="bold")
+    ax1.text(4.6, 102.2, "大模型 API（0 / 4 示例）", ha="center", fontsize=8.0, color=NAVY, fontweight="bold")
 
     ax1.set_xticks(x)
     ax1.set_xticklabels(names, fontsize=7.9)
-    ax1.set_ylim(80, 102.5)
-    ax1.set_ylabel("分层测试集准确率（%，n=120）", fontsize=9.2)
+    ax1.set_ylim(78, 104.2)
+    ax1.set_ylabel("分层测试集准确率及 95% Wilson 区间（%，n=120）", fontsize=8.8)
     ax1.set_title("跨范式全景对照：传统监督学习基线 vs 多家族大模型 API", fontsize=10.0, fontweight="bold", color=NAVY)
     style_axes(ax1, "y")
     panel_tag(ax1, "a", x=-0.10, y=1.03)
@@ -422,15 +438,15 @@ def fig11_imdb_calibration_cascade() -> None:
     l1 = ax1.plot(taus, accs, color=ORANGE, marker="D", markersize=6.0, linewidth=2.2, label="自动放行部分准确率（%）")
     l2 = ax1_r.plot(taus, covs, color=NAVY, marker="o", markersize=5.5, linestyle="--", linewidth=1.9, label="自动放行覆盖率（%）")
 
-    # Highlight tau=0.85 sweet spot
+    # Highlight tau=0.85 exploratory point + note 2-fold OOF CV
     idx_85 = taus.index(0.85)
     ax1.axvline(0.85, color=RUST, linestyle=":", linewidth=1.3)
     ax1.annotate(
-        f"最优门控点 τ=0.85\n自动准确率={accs[idx_85]:.1f}%\n覆盖率={covs[idx_85]:.1f}% (拦截4/4错误)",
+        f"事后扫描点 τ=0.85: 覆盖 {covs[idx_85]:.1f}%, 自动 {accs[idx_85]:.1f}%\n2折交叉验证(折外): 覆盖 93.3%, 自动 99.1% (拦3/4错)",
         xy=(0.85, accs[idx_85]),
-        xytext=(-185, -135),
+        xytext=(-215, -138),
         textcoords="offset points",
-        fontsize=7.8,
+        fontsize=7.4,
         fontweight="bold",
         color=RUST,
         bbox=dict(boxstyle="round,pad=0.3", facecolor="#FEF5E7", edgecolor=ORANGE),
