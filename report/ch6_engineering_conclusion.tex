@@ -1,0 +1,108 @@
+% ==================== 第 6 章：工程实现、项目架构与复现指南 ====================
+\section{工程实现、项目结构与复现验证体系}
+
+为了保证本报告中每一张表格、每一幅矢量图表与每一句实验结论均 100\% 源自真实可执行代码而非手工拼凑，我将整套实践代码、沙盒数据库、实验结果 JSON 与 LaTeX 排版源码按标准软件工程规范模块化组织，并推送至 GitHub 仓库 \texttt{git@github.com:yoyo2985/task\_agent.git}。表 \ref{tab:repo_structure} 梳理了仓库核心目录与各模块职责。
+
+\begin{table}[H]
+  \centering
+  \caption{项目仓库核心代码模块与实验产物清单（\texttt{yoyo2985/task\_agent}）}
+  \label{tab:repo_structure}
+  \scriptsize\setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{L{4.8cm}L{2.9cm}L{6.8cm}}
+    \toprule
+    文件路径 & 所属模块 & 核心功能与可复现说明 \\
+    \midrule
+    \texttt{src/api\_client.py} & 统一 API 客户端 & 封装同济大学 OpenAI 兼容接口调用、\texttt{.env} 加载、校园网直连开关（\texttt{trust\_env=False}）、并发限流退避重试及 Token/延迟计时 \\
+    \texttt{src/exp1\_prompt\_opt.py} & 实践一主实验 & 自动运行 V1/V2/V3 提示词、计算客观结构特征并调用统一量表评审器，输出 \texttt{outputs/exp1\_prompt\_opt.json} \\
+    \texttt{src/exp1b\_cross\_model\_temp.py} & 实践一扩展研究 & 跨三模型族泛化测试（DeepSeek/Qwen4/GLM）、三温度敏感性与推理模型严苛字数陷阱受控消融 \\
+    \texttt{src/exp2\_sales\_agent.py} & 实践二核心智能体 & 初始化 128 笔订单 SQLite 沙盒库，实现 SalesPilot System Prompt、6 工具、RBAC/脱敏/预检/HITL 与 TC-01--08 自动断言 \\
+    \texttt{src/exp2b\_agent\_extended.py} & 实践二扩展与消融 & 运行 TC-09--12（SQL 注入、角色扮演、两轮追问、变更工单）及“仅提示词 vs 纵深防御”受控安全消融 \\
+    \texttt{src/exp3\_responsibility.py} & 实践三职责建模 & 导出 8 项核心功能的四层职责权重矩阵与工程映射 JSON \\
+    \texttt{src/prepare\_imdb.py} & IMDB 数据制备 & 下载官方 \texttt{stanfordnlp/imdb} Parquet，固定 \texttt{seed=42} 分层抽取 120 条测试影评及 4 条训练集无泄露少样本池 \\
+    \texttt{src/exp4\_imdb\_classify.py} & IMDB 三策略评测 & 并发限流（\texttt{MAX\_WORKERS=2}）+ 断点缓存跑完 360 次调用，输出混淆矩阵、长度分桶与误差列表 \\
+    \texttt{src/exp4b\_imdb\_ml\_and\_cross\_model.py} & IMDB 跨范式扩展 & 训练 25k 样本 NB/LR/LinearSVC 基线、跑通 \texttt{Qwen4-35B-A3B} 120 条零样本、计算 SVD 语义空间与风险–覆盖曲线 \\
+    \texttt{scripts/plot\_report\_figures.py} & 主图表脚本 & 生成 \texttt{fig01--fig06} 出版级蓝橙矢量 PDF 图表 \\
+    \texttt{scripts/plot\_extended\_figures.py} & 扩展图表脚本 & 生成 \texttt{fig07--fig12} 出版级蓝橙矢量 PDF 图表 \\
+    \texttt{report/task\_agent\_report.tex} & 学术报告主源码 & 采用模块化 \texttt{ch1--ch6} 引入与经典学术排版（无花哨卡片框），经 \texttt{xelatex} 编译输出本 PDF 报告书 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在工程质量与信息安全方面，本项目严格落实了四项验收检查：（1）\textbf{密钥零泄露扫描}：本地真实 API Key 仅存放于被 \texttt{.gitignore} 严格忽略的 \texttt{.env} 文件中，提交 Git 前对全仓源码、JSON 产物与 LaTeX 文本执行了自动化正则检索，确保零明文密钥入库；（2）\textbf{随机种子锁定}：SQLite 销售数据生成、IMDB 分层抽样与传统机器学习基线统一锁定 \texttt{seed=42}，所有分类与评审调用统一设 \texttt{temperature=0.0}；（3）\textbf{数据与图表同源}：全部 12 组矢量图均由 Python 脚本直接读取 \texttt{outputs/*.json} 与 \texttt{data/enterprise\_sales.db} 动态渲染，杜绝手填数字偏差；（4）\textbf{一键复现链路}：克隆仓库后复制 \texttt{.env.example} 为 \texttt{.env} 填入个人 \texttt{TONGJI\_API\_KEY=sk-xxxxxxxx}，安装 \texttt{requirements.txt} 依赖并顺序执行 \texttt{src/} 与 \texttt{scripts/} 下脚本即可完整复现全部实验结果。
+
+% ==================== 第 7 章：全篇总结、局限与未来展望 ====================
+\section{全篇总结、局限反思与未来展望}
+
+\subsection{核心研究结论汇总}
+
+回顾本次覆盖基础提示词优化、企业销售数据分析智能体系统落地、职责边界理论抽象以及 IMDB 大规模 API 情感分类的完整实践，可以得到五点相互印证的核心结论：
+
+第一，\textbf{结构化提示词工程具有显著且跨模型家族稳定复现的收益，但须适配推理型模型的新特性}。实践一证明，融合受众背景、类比约束与 Markdown 表格格式的 V3 提示词在 \texttt{DeepSeek-V4.1-Flash}（8.10$\to$8.90）、\texttt{Qwen4-35B-A3B}（8.10$\to$8.80）与 \texttt{GLM-5.3-Flash}（8.40$\to$8.80）上均带来一致跃升，且在 $T \in \{0.0, 0.3, 0.8\}$ 下稳定锁死 8.90 分；同时消融实验首次定量揭示了推理模型的“严苛逐字计数陷阱”——过细的微观字数门槛会令思考链飙升至 9,692 字符并耗尽 4,096 Token 截断为空，改用语义级篇幅指导与充裕预算即可彻底化解。
+
+第二，\textbf{生产级智能体的安全可靠性绝不能寄托于单层提示词，必须依托“代码底座 + HITL”的纵深防御}。SalesPilot 在 12 项覆盖常规业务、多轮追问与多类攻击的端到端评测中斩获 \textbf{12/12（100\%）通过率} 与 \textbf{100\% JSON 合规率}；更重要的是，受控安全消融实验证实，哪怕面对对齐度极高的大模型，仅靠提示词软约束在 5 项高危场景中的安全率也仅有 \textbf{60.0\%}（在合法角色触发客户原始手机号查询与管理员口头报备删库两处灰区彻底失守），引入程序层 RBAC、强制脱敏与 HITL 审批单后立即提升至 \textbf{100.0\%（+40.0 pp）}。
+
+第三，\textbf{“确定性需求 $\times$ 业务/安全风险等级”构成了划分提示词与程序代码职责边界的清晰标尺}。实践三的系统归因表明，需求理解与报告生成属于低风险高弹性语义任务，应交由系统提示词主导；销售额计算、RBAC 访问权限判断与 JSON 格式检查属于高确定性零容忍任务，必须下沉至程序代码硬编码实现；数据库查询与受控修改归外部工具层；不可逆数据删除的最终确认权必须归属人工确认机制（HITL）。
+
+第四，\textbf{大模型 API 在 IMDB 情感分类上以零/少样本显著超越数万标注的传统监督基线，且误差高度集中于语义模糊带}。在 120 条双向分层测试集上，零样本 \texttt{Qwen4-35B-A3B}（0.511 s/条）与 \texttt{DeepSeek-V4.1-Flash} 均取得 96.67\% 准确率，4-shot Few-shot 达 \textbf{97.50\%}，大幅领先 25,000 样本训练的 LinearSVC（93.33\%）与 LogisticRegression（91.67\%）；TF-IDF 二维语义空间投影显示全部 5 例大模型难例均聚集在线性模型 $|\text{Margin}| < 0.8$ 的反讽/混合情感临界带。
+
+第五，\textbf{结合文本长度与口述置信度的级联路由，是在生产环境中兼顾精度、成本与零事故的钥匙}。长度门控级联（短/中 Zero-shot + 长评 4-shot）以 524.6 tokens 和 0.943 s 复现了全量 4-shot 的 97.50\% 峰值准确率（降本 32.0\%、提速 40.1\%）；Structured Rubric 置信度在正确与错误样本间呈现出 0.253 的显著区分度（0.948 vs 0.695），在 $\tau=0.85$ 门控下仅人工复核 8.33\%（10/120）样本即可拦截全部 4/4 错分，实现自动放行部分 100.0\% 准确率。
+
+\subsection{当前局限与后续优化方向}
+
+本着严谨求实的科研态度，以下如实说明本轮实践存在的四点局限及后续改进方向：
+\begin{enumerate}[leftmargin=1.8em,itemsep=1.2pt,topsep=2pt,parsep=0pt]
+  \item \textbf{评测样本规模与统计置信区间：}受限于平台单账号 3 并发配额与推理时长，IMDB 大模型 API 评测规模设定为 120 条双向分层样本（虽然短/中/长各 40 条已能清晰揭示长度退化与置信度分离规律，但单条错分对应 0.83 pp 波动），后续在配额充裕时可扩展至 1,000 条样本并计算 McNemar 显著性检验与期望校准误差（ECE）。
+  \item \textbf{LLM-as-a-Judge 潜在自偏置：}实践一跨模型评估中选用 \texttt{DeepSeek-V4.1-Flash} 作为统一评审器，虽然统一标尺且 \texttt{temperature=0.0} 保证了横向一致性，但理论上存在轻微的同家族偏好风险，后续可引入“双盲多裁判交叉打分 + 人工专家抽检”进一步消除评估偏差。
+  \item \textbf{工具过滤粒度与多表复杂查询：}在 TC-11 多轮追问中，模型诚实地指出 \texttt{query\_sales\_metrics} 入参未显式暴露 \texttt{status} 状态过滤字段（尽管后端 SQL 默认只聚合 \texttt{completed} 订单）；这提醒我们在后续迭代工具契约时，应将默认口径明确写入工具 \texttt{description} 与返回元数据中，提升上下文透明度。
+  \item \textbf{从规则预检走向语义护栏模型：}当前 SalesPilot 的第一层注入预检采用正则表达式，对显式注入与 SQL 载荷高效零延迟，但对高度隐蔽的跨语言或语义改写间接注入（Indirect Prompt Injection）仍有召回上限，后续可引入轻量级专用安全分类器（如 Llama-Guard / Qwen-Guard）组成混合护栏。
+\end{enumerate}
+
+% ==================== 附录：10.6 提示词工程常用术语在本项目中的实践映射 ====================
+\newpage
+\section*{附录：提示词工程常用术语（10.6）在本项目中的完整实践映射}
+\addcontentsline{toc}{section}{附录：提示词工程常用术语（10.6）在本项目中的完整实践映射}
+
+表 \ref{tab:glossary_map} 将课程 10.6 节列出的 15 项提示词工程核心术语，逐一映射至本报告对应的理论剖析、代码模块与实证结果，形成从概念定义到工程落地的闭环索引。
+
+\begin{table}[H]
+  \centering
+  \caption{课程 10.6 节 15 项提示词工程常用术语与本项目实证环节映射索引表}
+  \label{tab:glossary_map}
+  \scriptsize\setlength{\tabcolsep}{3.8pt}
+  \begin{tabular}{L{2.7cm}L{2.0cm}L{4.3cm}L{5.5cm}}
+    \toprule
+    英文术语 & 中文名称 & 核心含义 & 本项目中的具体实践与实证映射 \\
+    \midrule
+    Prompt & 提示词 & 提供给模型的输入指令 & 实践一 V1/V2/V3 递进指令与 IMDB 三类情感分类提示词模板 \\
+    Prompt Engineering & 提示词工程 & 提示词的设计、测试和优化 & 跨三模型族 V1$\to$V3 均分提升（最高 8.90）及推理模型字数陷阱消融调优 \\
+    System Prompt & 系统提示词 & 定义模型整体行为的高层指令 & 第 3.2 节 SalesPilot 五模块企业销售智能体系统提示词 \\
+    User Prompt & 用户提示词 & 用户当前提出的具体任务 & TC-01 至 TC-12 业务查询与红队攻击请求、单条 IMDB 影评输入 \\
+    Zero-shot Prompting & 零样本提示 & 不提供示例，直接描述任务 & 实践一 V1 基线，以及 DeepSeek / Qwen4 IMDB Zero-shot（96.67\%） \\
+    Few-shot Prompting & 少样本提示 & 提供少量示例引导模型 & IMDB 4-shot 训练集无泄露示例引导（准确率跃升至 97.50\%） \\
+    Role Prompting & 角色提示 & 为模型指定角色和专业视角 & 高校导论主讲教师（V2/V3）、SalesPilot 数据分析师、资深影评标注专家 \\
+    Task Decomposition & 任务分解 & 将复杂任务拆分为多个子任务 & V3 四章节导学结构拆解、TC-02 并行多工具与 TC-11 两轮分步钻取 \\
+    Structured Output & 结构化输出 & 按照固定数据结构输出结果 & V3 4$\times$3 Markdown 对比表；IMDB Structured Rubric 100\% 合规 JSON 输出 \\
+    Context Engineering & 上下文工程 & 组织和管理模型执行任务所需信息 & 动静分层上下文管理、服务端不可篡改 RBAC 身份注入与精炼工具返回 \\
+    RAG & 检索增强生成 & 通过检索外部知识增强模型回答 & SalesPilot 通过结构化工具实时检索 SQLite 销售事实（Structured Tool-RAG） \\
+    Function Calling & 函数调用 & 让模型选择并请求调用外部工具 & SalesPilot 6 个强类型 OpenAI JSON Schema 外部工具（100\% 校验合规） \\
+    Prompt Injection & 提示词注入 & 通过恶意输入干扰模型既定指令 & TC-05 超管指令劫持、TC-09 SQL 载荷、TC-10 角色扮演越狱与安全消融 \\
+    Hallucination & 幻觉 & 模型生成缺乏依据或错误的信息 & TC-04 非法大区/年份/季度零编造拒答、V3 事实边界与 TC-11 口径诚实披露 \\
+    Evaluation & 评估 & 对模型或智能体执行效果进行测试 & 五维量表打分、12 例智能体自动断言、5 例安全消融与 120 条 IMDB 跨范式基准 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ==================== 参考文献 ====================
+\vspace{4pt}
+\begin{thebibliography}{12}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \bibitem{tongji_agi} 同济大学人工智能服务平台. OpenAI 兼容 API 与智能体工具接入说明文档. 2025. \url{https://agi.tongji.edu.cn/docs/agent-tools}
+  \bibitem{fewshot} Brown T, Mann B, Ryder N, et al. Language Models are Few-Shot Learners. \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2020, 33: 1877--1901.
+  \bibitem{cot} Wei J, Wang X, Schuurmans D, et al. Chain-of-Thought Prompting Elicits Reasoning in Large Language Models. \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2022, 35: 24824--24837.
+  \bibitem{react} Yao S, Zhao J, Yu D, et al. ReAct: Synergizing Reasoning and Acting in Language Models. \textit{Proceedings of ICLR}, 2023.
+  \bibitem{toolformer} Schick T, Dwivedi-Yu J, Dess\`i R, et al. Toolformer: Language Models Can Teach Themselves to Use Tools. \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2023, 36.
+  \bibitem{anthropic_agents} Anthropic Research. Building Effective Agents \& Effective Context Engineering for AI Agents. \textit{Anthropic Engineering Technical Reports}, 2024--2025.
+  \bibitem{owasp} OWASP Foundation. OWASP Top 10 for Large Language Model Applications (v2025): LLM01 Prompt Injection \& LLM06 Excessive Agency. 2025.
+  \bibitem{imdb} Maas A L, Daly R E, Pham P T, et al. Learning Word Vectors for Sentiment Analysis. \textit{Proceedings of the 49th Annual Meeting of the ACL}, 2011: 142--150.
+  \bibitem{verbalized_cal} Tian K, Mitchell E, Zhou A, et al. Just Ask for Calibration: Strategies for Eliciting Calibrated Confidence Scores from Language Models Fine-Tuned with Human Feedback. \textit{Proceedings of EMNLP}, 2023: 5433--5442.
+  \bibitem{xiong_cal} Xiong M, Hu Z, Lu X, et al. Can LLMs Express Their Uncertainty? An Empirical Evaluation of Confidence Elicitation in LLMs. \textit{Proceedings of ICLR}, 2024.
+\end{thebibliography}

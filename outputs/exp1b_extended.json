@@ -1,0 +1,472 @@
+{
+  "task": "10.2 扩展实验：跨模型泛化、温度敏感性与推理模型字数陷阱消融",
+  "cross_model": {
+    "DeepSeek-V4.1-Flash": [
+      {
+        "version": "V1",
+        "latency_s": 6.015,
+        "prompt_tokens": 33,
+        "completion_tokens": 724,
+        "total_tokens": 757,
+        "objective_metrics": {
+          "chinese_chars": 816,
+          "total_chars": 1207,
+          "paragraph_count": 7,
+          "heading_count": 0,
+          "bullet_count": 18,
+          "table_row_count": 0,
+          "has_markdown_table": false,
+          "concept_coverage_count": 6,
+          "concept_coverage_total": 8,
+          "concept_coverage_ratio": 0.75,
+          "covered_dimensions": [
+            "核心定义",
+            "技术层级",
+            "发展脉络",
+            "弱AI与AGI区分",
+            "典型应用",
+            "局限与风险"
+          ],
+          "length_compliant": null
+        },
+        "rubric_scores": {
+          "accuracy": 9.0,
+          "structure": 9.0,
+          "audience_fit": 7.5,
+          "constraint_adherence": 7.5,
+          "actionability": 7.5,
+          "brief_comment": "内容准确、结构清晰且覆盖面广，但对非计算机新生略显百科化，缺少通俗类比、学习路径和篇幅控制。",
+          "overall_avg": 8.1
+        },
+        "output_preview": "人工智能（Artificial Intelligence，AI）是让计算机系统模拟、延伸和扩展人类智能的一门技术，目标是使机器能够感知、理解、推理、学习、决策和生成内容。它既包括理论研究，也包括工程应用。\n\n**一、AI 的主要类型**\n1. **弱人工智能/专用 AI**：在特定任务上表现出色，如语音识别、图像识别、推荐系统、机器翻译、下棋、自动驾驶辅助等。目前绝大多数 AI 属于这一类。\n2. **强人工智能/通用 AI**：理论上能像人一样跨领域理解、学习和解决各种问题，目前尚未实现。\n3. **超级人工智能**：设想中在几乎所有方面超越人类的智能形态，仍属于未来概念。\n\n**二、核心技术**\n- **机器学习**：让系统从数据中学习规律，而不是靠人工编写全部规则。\n- **深度学习**：使用多层神经网络"
+      },
+      {
+        "version": "V2",
+        "latency_s": 64.117,
+        "prompt_tokens": 147,
+        "completion_tokens": 624,
+        "total_tokens": 771,
+        "objective_metrics": {
+          "chinese_chars": 421,
+          "total_chars": 532,
+          "paragraph_count": 4,
+          "heading_count": 0,
+          "bullet_count": 0,
+          "table_row_count": 0,
+          "has_markdown_table": false,
+          "concept_coverage_count": 4,
+          "concept_coverage_total": 8,
+          "concept_coverage_ratio": 0.5,
+          "covered_dimensions": [
+            "核心定义",
+            "技术层级",
+            "发展脉络",
+            "典型应用"
+          ],
+          "length_compliant": true
+        },
+        "rubric_scores": {
+          "accuracy": 9.0,
+          "structure": 7.5,
+          "audience_fit": 8.0,
+          "constraint_adherence": 9.0,
+          "actionability": 8.0,
+          "brief_comment": "内容准确、要点齐全且篇幅控制良好，但结构以连续段落呈现，对非计算机新生的术语解释和类比可再通俗一些。",
+          "overall_avg": 8.3
+        },
+        "output_preview": "人工智能（AI）是让机器模拟人类智能行为的技术体系，核心是让计算机具备感知、理解、推理、学习、决策和生成内容的能力。它不等于“机器像人一样思考”，而是用算法和数据完成原本需要人类智能的任务。\n\n发展脉络可概括为：1956年达特茅斯会议标志AI诞生；早期以符号推理和专家系统为主；经历两次“AI寒冬”后，机器学习逐渐兴起；2012年深度学习在图像识别上取得突破；近年来大语言模型和生成式AI快速发展，2022年ChatGPT让AI进入大众视野。\n\n主要技术分支包括：机器学习，让系统从数据中总结规律，分为监督学习、无监督学习和强化学习；深度学习，用多层神经网络自动提取特征，是图像、语音、自然语言处理的重要基础；大语言模型，基于Transformer架构和海量文本预训练，能理解并生成语言；此外还有计算机视觉、自然语言处理"
+      },
+      {
+        "version": "V3",
+        "latency_s": 31.572,
+        "prompt_tokens": 406,
+        "completion_tokens": 5170,
+        "total_tokens": 5576,
+        "objective_metrics": {
+          "chinese_chars": 558,
+          "total_chars": 800,
+          "paragraph_count": 4,
+          "heading_count": 4,
+          "bullet_count": 3,
+          "table_row_count": 6,
+          "has_markdown_table": true,
+          "concept_coverage_count": 7,
+          "concept_coverage_total": 8,
+          "concept_coverage_ratio": 0.875,
+          "covered_dimensions": [
+            "核心定义",
+            "技术层级",
+            "发展脉络",
+            "弱AI与AGI区分",
+            "典型应用",
+            "局限与风险",
+            "行动建议"
+          ],
+          "length_compliant": true
+        },
+        "rubric_scores": {
+          "accuracy": 9.0,
+          "structure": 9.0,
+          "audience_fit": 9.0,
+          "constraint_adherence": 8.5,
+          "actionability": 9.0,
+          "brief_comment": "概念准确、结构严格、类比通俗且行动建议具体；仅个别术语（如神经网络）未单独通俗解释，篇幅接近上限。",
+          "overall_avg": 8.9
+        },
+        "output_preview": "## 一、一句话看懂人工智能\n人工智能（AI）是让机器完成通常需要人类智能的任务，像一台会从例题中找规律的“超级计算器”；其本质多是从数据中识别模式并据此决策，而非像人一样真正理解世界。今天所见多为弱人工智能（Narrow AI，只会做一件窄任务，像只会算加减的计算器）；通用人工智能（AGI，能跨任务达到人类水平，像能跨学科解题的“全能学生”）仍是研究目标，不宜夸大。\n\n## 二、核心技术层级对比\n| 层级 | 核心机制 | 典型例子 |\n|---|---|---|\n| 人工智能（AI） | 让机器完成感知、推理、决策等任务，像给机器装“感官+大脑” | 语音助手、推荐系统 |\n| 机器学习（ML） | 从数据中总结规律，像学生看例题归纳解法 | 垃圾邮件识别 |\n| 深度学习（DL） | 用多层神经网络逐层提"
+      }
+    ],
+    "Qwen4-35B-A3B": [
+      {
+        "version": "V1",
+        "latency_s": 7.043,
+        "prompt_tokens": 25,
+        "completion_tokens": 1270,
+        "total_tokens": 1295,
+        "reasoning_chars": 581,
+        "finish_reason": "stop",
+        "objective_metrics": {
+          "chinese_chars": 1171,
+          "total_chars": 2036,
+          "paragraph_count": 35,
+          "heading_count": 9,
+          "bullet_count": 32,
+          "table_row_count": 9,
+          "has_markdown_table": true,
+          "concept_coverage_count": 6,
+          "concept_coverage_total": 8,
+          "concept_coverage_ratio": 0.75,
+          "covered_dimensions": [
+            "核心定义",
+            "技术层级",
+            "发展脉络",
+            "典型应用",
+            "局限与风险",
+            "行动建议"
+          ],
+          "length_compliant": null
+        },
+        "rubric_scores": {
+          "accuracy": 9.0,
+          "structure": 9.0,
+          "audience_fit": 7.5,
+          "constraint_adherence": 6.5,
+          "actionability": 8.5,
+          "brief_comment": "内容准确、结构完整且信息密度高，但原提示词无约束导致篇幅偏长、术语偏多，对非计算机新生的通俗化与可控性略不足。",
+          "overall_avg": 8.1
+        },
+        "output_preview": "# 人工智能简介\n\n## 一、什么是人工智能\n\n人工智能(Artificial Intelligence, AI)是让机器表现出类人智能行为科学与技术。它试图让计算机完成通常需要人类智能才能完成的任务,例如:\n\n- 感知(看、听、读)\n- 理解与推理\n- 学习与记忆\n- 决策与规划\n- 生成内容(文字、图像、代码、音乐)\n\n需要说明的是,\"人工智能\"这个名字本身有点误导——它并不是要复制人类的完整心智,而是让机器在**特定任务**上达到甚至超过人类水平。\n\n---\n\n## 二、简要发展史\n\n| 时期 | 关键事件 |\n|---|---|\n| 1950s | 图灵提出\"图灵测试\";1956年达特茅斯会议正式确立\"人工智能\"学科 |\n| 1970s–80s | 专家系统兴起(用规则模拟人类专家),随后经历\"AI寒冬"
+      },
+      {
+        "version": "V2",
+        "latency_s": 15.99,
+        "prompt_tokens": 154,
+        "completion_tokens": 1632,
+        "total_tokens": 1786,
+        "reasoning_chars": 2637,
+        "finish_reason": "stop",
+        "objective_metrics": {
+          "chinese_chars": 606,
+          "total_chars": 824,
+          "paragraph_count": 11,
+          "heading_count": 6,
+          "bullet_count": 7,
+          "table_row_count": 0,
+          "has_markdown_table": false,
+          "concept_coverage_count": 5,
+          "concept_coverage_total": 8,
+          "concept_coverage_ratio": 0.625,
+          "covered_dimensions": [
+            "核心定义",
+            "技术层级",
+            "发展脉络",
+            "典型应用",
+            "行动建议"
+          ],
+          "length_compliant": true
+        },
+        "rubric_scores": {
+          "accuracy": 9.0,
+          "structure": 9.0,
+          "audience_fit": 8.5,
+          "constraint_adherence": 6.5,
+          "actionability": 8.5,
+          "brief_comment": "内容准确、结构清晰且贴近新生，但实际篇幅明显超过450至600字左右的字数约束。",
+          "overall_avg": 8.3
+        },
+        "output_preview": "# 人工智能入门：给大一新同学的一份导览\n\n## 一、什么是人工智能\n\n人工智能（AI）是让机器完成原本需要人类智能才能完成的任务的技术，比如感知、理解、推理、决策和生成内容。它的关键不在于\"让机器像人一样思考\"，而在于**让机器从数据中找出规律，再用规律解决具体问题**。\n\n## 二、发展脉络\n\n1956年，\"人工智能\"作为学科正式提出，早期研究者靠人工编写规则和符号让机器推理。此后因算力和数据不足，行业经历两次\"AI寒冬\"。90年代思路发生转变：不再由专家写死规则，而让机器自己从数据中学习，机器学习兴起。2012年前后，深度学习在图像识别上大幅突破；2016年AlphaGo战胜人类棋手引发全球关注；2022年以来，大语言模型让机器能流畅对话、写作、编程，AI进入大规模应用阶段。\n\n## 三、主要技术分支\n\n"
+      },
+      {
+        "version": "V3",
+        "latency_s": 18.885,
+        "prompt_tokens": 416,
+        "completion_tokens": 2860,
+        "total_tokens": 3276,
+        "reasoning_chars": 5326,
+        "finish_reason": "stop",
+        "objective_metrics": {
+          "chinese_chars": 595,
+          "total_chars": 865,
+          "paragraph_count": 9,
+          "heading_count": 4,
+          "bullet_count": 3,
+          "table_row_count": 6,
+          "has_markdown_table": true,
+          "concept_coverage_count": 8,
+          "concept_coverage_total": 8,
+          "concept_coverage_ratio": 1.0,
+          "covered_dimensions": [
+            "核心定义",
+            "技术层级",
+            "发展脉络",
+            "弱AI与AGI区分",
+            "典型应用",
+            "局限与风险",
+            "类比/通俗解释",
+            "行动建议"
+          ],
+          "length_compliant": true
+        },
+        "rubric_scores": {
+          "accuracy": 8.5,
+          "structure": 9.0,
+          "audience_fit": 9.0,
+          "constraint_adherence": 8.5,
+          "actionability": 9.0,
+          "brief_comment": "结构完整、类比通俗且局限提醒到位；仅开篇对AI与机器学习的边界表述略有混同，篇幅可能略超上限。",
+          "overall_avg": 8.8
+        },
+        "output_preview": "## 一、一句话看懂人工智能\n\n人工智能（AI）就是让机器完成\"看、听、说、判\"这类原本只属于人类智能的任务——好比教机器\"看菜谱学做菜\"：不靠人把每条指令写死，而让它从大量样例中自己总结规律。\n\n按能力边界须分清两类：**弱人工智能（专用AI）** 只精通单一任务，像\"只会炒蛋的厨师\"；**通用人工智能（AGI）** 能像人一样跨领域迁移，像\"随时可转岗的全能员工\"，目前仍是研究目标，而非已落地的现实产品。\n\n## 二、核心技术层级对比\n\n| 层级 | 核心机制 | 典型例子 |\n| --- | --- | --- |\n| 人工智能（AI） | 让机器模拟人类智能行为的总目标 | 路径规划、下棋程序 |\n| 机器学习（ML） | 从数据中自动归纳规律，像\"看菜谱学做菜\" | 垃圾邮件过滤、销量预测 |\n| 深"
+      }
+    ],
+    "GLM-5.3-Flash": [
+      {
+        "version": "V1",
+        "latency_s": 3.08,
+        "prompt_tokens": 15,
+        "completion_tokens": 613,
+        "total_tokens": 628,
+        "reasoning_chars": 126,
+        "finish_reason": "stop",
+        "objective_metrics": {
+          "chinese_chars": 626,
+          "total_chars": 1102,
+          "paragraph_count": 17,
+          "heading_count": 8,
+          "bullet_count": 18,
+          "table_row_count": 9,
+          "has_markdown_table": true,
+          "concept_coverage_count": 6,
+          "concept_coverage_total": 8,
+          "concept_coverage_ratio": 0.75,
+          "covered_dimensions": [
+            "核心定义",
+            "技术层级",
+            "发展脉络",
+            "弱AI与AGI区分",
+            "典型应用",
+            "局限与风险"
+          ],
+          "length_compliant": null
+        },
+        "rubric_scores": {
+          "accuracy": 8.5,
+          "structure": 9.0,
+          "audience_fit": 8.0,
+          "constraint_adherence": 8.5,
+          "actionability": 8.0,
+          "brief_comment": "内容准确、结构清晰且覆盖面广，但面向非计算机新生的通俗类比和针对性引导略显不足。",
+          "overall_avg": 8.4
+        },
+        "output_preview": "# 人工智能简介\n\n## 什么是人工智能？\n\n人工智能（Artificial Intelligence，简称 AI）是指让计算机系统模拟、延伸和扩展人类智能的技术科学。它使机器能够执行通常需要人类智慧才能完成的任务，如学习、推理、感知、决策和语言理解等。\n\n## 发展历程\n\n- **1950年代**：图灵提出“图灵测试”，1956年达特茅斯会议正式确立“人工智能”这一术语\n- **1960-70年代**：早期探索期，专家系统兴起\n- **1980-90年代**：经历“AI寒冬”，机器学习逐步发展\n- **2000年代**：大数据和计算能力提升推动复兴\n- **2012年至今**：深度学习突破，AI进入爆发期（如 AlphaGo、ChatGPT 等）\n\n## 主要分支领域\n\n| 领域 | 说明 |\n|------"
+      },
+      {
+        "version": "V2",
+        "latency_s": 3.687,
+        "prompt_tokens": 133,
+        "completion_tokens": 563,
+        "total_tokens": 696,
+        "reasoning_chars": 160,
+        "finish_reason": "stop",
+        "objective_metrics": {
+          "chinese_chars": 591,
+          "total_chars": 916,
+          "paragraph_count": 13,
+          "heading_count": 6,
+          "bullet_count": 11,
+          "table_row_count": 0,
+          "has_markdown_table": false,
+          "concept_coverage_count": 5,
+          "concept_coverage_total": 8,
+          "concept_coverage_ratio": 0.625,
+          "covered_dimensions": [
+            "核心定义",
+            "技术层级",
+            "发展脉络",
+            "典型应用",
+            "行动建议"
+          ],
+          "length_compliant": true
+        },
+        "rubric_scores": {
+          "accuracy": 9.0,
+          "structure": 9.0,
+          "audience_fit": 9.0,
+          "constraint_adherence": 6.5,
+          "actionability": 8.5,
+          "brief_comment": "内容准确、结构清晰且贴近新生，但实际篇幅明显超过450至600字限制，约束遵循度受影响。",
+          "overall_avg": 8.4
+        },
+        "output_preview": "# 走进人工智能：一堂写给新生的导论课\n\n同学们好！今天我们用几分钟，把“人工智能”这个热门词讲清楚。\n\n## 一、什么是人工智能？\n\n人工智能（Artificial Intelligence，简称 AI），是指让计算机模拟人类的感知、学习、推理和决策等智能行为的技术。简单说：**人靠大脑思考，AI 靠数据和算法“思考”**。它不是科幻电影里的机器人，而是已经悄悄融入我们生活的实用技术。\n\n## 二、AI 的发展脉络\n\nAI 的故事可以概括为“三起两落”：\n\n- **1956 年**，美国达特茅斯会议首次提出“人工智能”一词，学科正式诞生；\n- 此后几十年，受限于算力和数据，AI 两度陷入低谷（所谓“AI 寒冬”）；\n- **2012 年**，深度学习在图像识别比赛中大放异彩，AI 迎来爆发；\n- **2022"
+      },
+      {
+        "version": "V3",
+        "latency_s": 4.289,
+        "prompt_tokens": 398,
+        "completion_tokens": 675,
+        "total_tokens": 1073,
+        "reasoning_chars": 203,
+        "finish_reason": "stop",
+        "objective_metrics": {
+          "chinese_chars": 732,
+          "total_chars": 1073,
+          "paragraph_count": 10,
+          "heading_count": 4,
+          "bullet_count": 3,
+          "table_row_count": 6,
+          "has_markdown_table": true,
+          "concept_coverage_count": 8,
+          "concept_coverage_total": 8,
+          "concept_coverage_ratio": 1.0,
+          "covered_dimensions": [
+            "核心定义",
+            "技术层级",
+            "发展脉络",
+            "弱AI与AGI区分",
+            "典型应用",
+            "局限与风险",
+            "类比/通俗解释",
+            "行动建议"
+          ],
+          "length_compliant": true
+        },
+        "rubric_scores": {
+          "accuracy": 9.0,
+          "structure": 9.5,
+          "audience_fit": 9.0,
+          "constraint_adherence": 7.5,
+          "actionability": 9.0,
+          "brief_comment": "概念准确、结构清晰、类比通俗且行动建议具体；但整体篇幅超出600–750字限制，且个别术语（如符号主义、大语言模型）未按要求逐一通俗解释。",
+          "overall_avg": 8.8
+        },
+        "output_preview": "## 一、一句话看懂人工智能\n\n人工智能（AI）是让机器模拟人类“感知—学习—推理—决策”能力的技术总称。可以把它想象成一个“会从经验中总结规律的电子学徒”：见得越多，做得越像样，但它并不真正“理解”自己在做什么。\n\n需要明确的是：今天所有落地的 AI 都属于**弱人工智能（Narrow AI）**——好比一位只会做一道菜的专才厨师，在特定任务上表现出色；而**通用人工智能（AGI）**——像人类一样跨领域灵活思考的“全能型选手”——目前仍是研究愿景，尚未实现。请警惕任何宣称“AGI 已到来”的说法。\n\n## 二、核心技术层级对比\n\n| 层级 | 核心机制 | 典型例子 |\n|------|----------|----------|\n| 人工智能（AI） | 让机器模拟智能行为的总框架 | 棋类程序、路径导航"
+      }
+    ]
+  },
+  "temperature_sensitivity": [
+    {
+      "temperature": 0.0,
+      "latency_s": 27.359,
+      "total_tokens": 4307,
+      "chinese_chars": 561,
+      "has_table": true,
+      "coverage_ratio": 0.875,
+      "rubric_avg": 8.9,
+      "rubric_scores": {
+        "accuracy": 9.0,
+        "structure": 9.0,
+        "audience_fit": 9.0,
+        "constraint_adherence": 9.0,
+        "actionability": 8.5,
+        "brief_comment": "概念准确、结构严格贴合要求，类比通俗且兼顾理性边界，仅入门行动建议对零编程新生略显笼统。",
+        "overall_avg": 8.9
+      }
+    },
+    {
+      "temperature": 0.3,
+      "latency_s": 31.572,
+      "total_tokens": 5576,
+      "chinese_chars": 558,
+      "has_table": true,
+      "coverage_ratio": 0.875,
+      "rubric_avg": 8.9,
+      "rubric_scores": {
+        "accuracy": 9.0,
+        "structure": 9.0,
+        "audience_fit": 9.0,
+        "constraint_adherence": 8.5,
+        "actionability": 9.0,
+        "brief_comment": "概念准确、结构严格、类比通俗且行动建议具体；仅个别术语（如神经网络）未单独通俗解释，篇幅接近上限。",
+        "overall_avg": 8.9
+      }
+    },
+    {
+      "temperature": 0.8,
+      "latency_s": 35.987,
+      "total_tokens": 4922,
+      "chinese_chars": 645,
+      "has_table": true,
+      "coverage_ratio": 0.875,
+      "rubric_avg": 8.9,
+      "rubric_scores": {
+        "accuracy": 9.0,
+        "structure": 9.0,
+        "audience_fit": 9.0,
+        "constraint_adherence": 8.5,
+        "actionability": 9.0,
+        "brief_comment": "概念准确、结构严格、类比通俗，局限与行动建议到位；表格首列略长但整体符合约束。",
+        "overall_avg": 8.9
+      }
+    }
+  ],
+  "reasoning_trap_ablation": [
+    {
+      "variant": "V3-Strict-MicroCount",
+      "max_tokens": 1600,
+      "finish_reason": "length",
+      "truncated": true,
+      "chinese_chars": 0,
+      "reasoning_chars": 2610,
+      "prompt_tokens": 405,
+      "completion_tokens": 1600,
+      "total_tokens": 2005,
+      "latency_s": 12.559
+    },
+    {
+      "variant": "V3-Strict-MicroCount",
+      "max_tokens": 4096,
+      "finish_reason": "length",
+      "truncated": true,
+      "chinese_chars": 0,
+      "reasoning_chars": 9692,
+      "prompt_tokens": 405,
+      "completion_tokens": 4096,
+      "total_tokens": 4501,
+      "latency_s": 23.466
+    },
+    {
+      "variant": "V3-Semantic-Length",
+      "max_tokens": 1600,
+      "finish_reason": "length",
+      "truncated": true,
+      "chinese_chars": 0,
+      "reasoning_chars": 4366,
+      "prompt_tokens": 406,
+      "completion_tokens": 1600,
+      "total_tokens": 2006,
+      "latency_s": 19.663
+    },
+    {
+      "variant": "V3-Semantic-Length",
+      "max_tokens": 6144,
+      "finish_reason": "stop",
+      "truncated": false,
+      "chinese_chars": 496,
+      "reasoning_chars": 5575,
+      "prompt_tokens": 406,
+      "completion_tokens": 2322,
+      "total_tokens": 2728,
+      "latency_s": 21.643
+    }
+  ]
+}

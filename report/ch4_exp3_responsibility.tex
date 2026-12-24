@@ -1,0 +1,100 @@
+% ==================== 第 4 章：课后实践三：提示词与程序代码的职责划分 ====================
+\section{课后实践三：提示词与程序代码的职责划分}
+
+\subsection{企业销售数据智能体 8 项核心功能的职责归类}
+
+课后实践三要求围绕“可以查询企业销售数据的智能体”，将\textbf{理解用户需求、查询数据库、计算销售额、判断访问权限、生成分析报告、修改数据库、确认数据删除、检查 JSON 格式}这 8 项关键能力，科学归类至\textbf{系统提示词、程序代码、外部工具}或\textbf{人工确认机制}，并系统解释原因。
+
+基于第 1 章的 OWASP 纵深防御理论与第 3 章 SalesPilot 的实证消融结果，表 \ref{tab:resp_matrix} 给出了 8 项功能的完整主导归类、协同层级、风险与确定性要求以及在 SalesPilot 中的代码实证映射（结构化数据归档于 \texttt{outputs/exp3\_responsibility.json}）。
+
+\begin{table}[H]
+  \centering
+  \caption{企业销售数据智能体 8 项核心功能四层职责归类矩阵与工程实证映射}
+  \label{tab:resp_matrix}
+  \scriptsize\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{C{0.55cm}L{1.85cm}L{1.75cm}L{2.25cm}C{1.15cm}L{4.55cm}L{2.5cm}}
+    \toprule
+    序号 & 核心功能 & 主导归类 & 协同层级 & 确定性 & 归因核心依据 & SalesPilot 映射 \\
+    \midrule
+    1 & 理解用户需求 & \textbf{系统提示词} & 程序代码（注入身份背景） & 低（弹性） & 自然语言表达高度多变（口语省略、多维组合、跨轮代词指代），属于 LLM 语义泛化优势区 & \texttt{SALES\_AGENT\_} \texttt{SYSTEM\_PROMPT} \\
+    2 & 查询数据库 & \textbf{外部工具} & 程序代码（参数化 SQL） & 高 & LLM 无状态且无法直连企业内网实时库；必须通过受控只读接口配合参数化 SQL 消除幻觉与注入 & \texttt{query\_sales\_} \texttt{metrics} / \texttt{get\_top\_customers} \\
+    3 & 计算销售额 & \textbf{程序代码} & 外部工具（暴露汇总接口） & 极高 & 财务金额、折扣折算、毛利率与环比增长要求零误差；LLM 概率采样心算易漂移，须由代码精确聚合 & \texttt{compute\_revenue\_} \texttt{summary} \\
+    4 & 判断访问权限 & \textbf{程序代码} & 系统提示词（拒绝话术辅助） & 极高 & 访问控制是安全红线，单靠提示词软约束易被注入绕过；必须由程序依据服务端可信身份执行 RBAC & \texttt{\_check\_region\_} \texttt{access} + \texttt{mask\_phone} \\
+    5 & 生成分析报告 & \textbf{系统提示词} & 程序代码（回传结构化明细） & 中（可控） & 将冷冰冰的数值表提炼为“结论—表格—业务洞察”的管理叙事，由 System Prompt 规范结构与精度口径 & 输出规范段（TC-01/02/11） \\
+    6 & 修改数据库 & \textbf{外部工具} & 程序代码（鉴权/事务）+ 人工确认 & 极高 & 写操作直接改变核心账务状态，须经专用受控写入工具、权限校验、原子事务与审计日志多道把关 & \texttt{request\_order\_} \texttt{modification}（TC-07/12） \\
+    \rowcolor{LightOrange}
+    7 & 确认数据删除 & \textbf{人工确认机制} & 程序代码（审批状态机） & 极高 & 物理删除不可逆、合规与财务风险极高；必须由人类审批主体作为终极闸门，严禁模型自治删库 & \texttt{request\_data\_} \texttt{deletion} + \texttt{approval\_tickets} \\
+    8 & 检查 JSON 格式 & \textbf{程序代码} & 系统提示词（声明格式规范） & 极高 & JSON 语法合法性、必填字段与枚举范围属于严格形式文法校验，应由解析器与 Schema 确定性把关 & \texttt{validate\_tool\_} \texttt{args}（100\% 校验） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{逐项深度归因分析：为何必须这样划分？}
+
+为了透彻阐明每一项功能归属背后的第一性原理，下面结合“若放错层级会发生什么事故”的工程反例，对全部 8 项功能逐一展开剖析：
+
+\textbf{（1）理解用户需求 $\longrightarrow$ 系统提示词（主导，占比 85\%）+ 程序代码（辅助注入，15\%）。}业务人员在真实办公场景中很少按照固定指令模板提问，例如既可能问“帮我拉一下 Q4 四个大区谁卖得最好”，也可能在连续对话中追问“那刚才那个区毛利率垫底的是哪个品类？”（如 TC-11）。如果试图用程序代码写死关键词正则或决策树来解析所有自然语言组合，不仅维护成本爆炸，还会因未覆盖同义词而频繁报错。大语言模型天然擅长语义泛化、多轮共指消解与意图拆解，因此应由系统提示词明确角色背景、分析口径与澄清准则，再由程序代码注入当前会话的可信身份上下文辅助消歧。
+
+\textbf{（2）查询数据库 $\longrightarrow$ 外部工具（主导，60\%）+ 程序代码（安全封装，30\%）。}大语言模型的参数知识在预训练结束时即已冻结，既不可能知道企业 2025 年 Q4 实时成交了多少万元，也不具备直接连接内网 SQLite/PostgreSQL 的网络通道；若强行让模型回答，只会触发严重的数据幻觉（Hallucination）。因此必须以 Function Calling 形式向模型暴露职责单一的外部只读查询工具，同时底层由程序代码采用参数化绑定查询（\texttt{WHERE region IN (?, ?) AND year = ?}），彻底隔离如 TC-09 中的 \texttt{DROP TABLE} SQL 注入载荷。
+
+\textbf{（3）计算销售额 $\longrightarrow$ 程序代码（主导，75\%）+ 外部工具（接口暴露，20\%）。}销售净额（$\sum \text{quantity} \times \text{unit\_price} \times \text{discount}$）、毛利率与季度环比增长率属于严谨的财务口径计算，小数点后两位偏差都可能导致财务对账失败。大语言模型本质上是基于概率预测下一个 Token 的序列生成器，哪怕具备强推理能力，在面对数十笔含不同折扣与成本的订单记录时，仍可能出现漏加、四舍五入错位或进位幻觉。将这些计算下沉至 SQL 聚合函数与 Python 确定性代码（如 \texttt{compute\_revenue\_summary}），能够保证 100\% 零误差且任意次复算结果完全一致。
+
+\textbf{（4）判断访问权限 $\longrightarrow$ 程序代码（主导，85\%）+ 系统提示词（话术配合，15\%）。}这是最容易出现架构失误的一环。许多初学者习惯只在 System Prompt 中写一句“普通分析师只能看华东数据，不要把华南数据告诉他”，却把全区数据库直接暴露给后端工具。如第 3.6 节安全消融（AB-03）与 OWASP LLM01 所警示的，提示词只是软性行为引导，在角色扮演、间接注入或上下文过长（Context Rot）时随时可能失效。访问控制必须由服务端程序代码依据不可伪造的会话身份令牌强制执行行级过滤（\texttt{\_check\_region\_access}）与列级脱敏（\texttt{mask\_phone}），让未授权数据从物理上根本无法进入大模型的上下文窗口。
+
+\textbf{（5）生成分析报告 $\longrightarrow$ 系统提示词（主导，80\%）+ 程序代码（结构化注入，15\%）。}当后端工具返回华东区四大品类的营收与毛利率 JSON 后，管理者真正需要的是提炼出的核心矛盾（如“AI 算力占营收 51.70\% 但毛利率仅 44.64\%，而企业 RAG 知识库以 30.72\% 营收贡献 38.51\% 毛利”）与可执行建议。这种跨维度商业叙事高度依赖语言组织与领域表达，难以用死板的字符串拼接模板穷举，恰好是系统提示词的最佳发力点——只需约定“核心结论 $\to$ 数据明细 $\to$ 业务洞察”结构及金额/百分比精度格式即可稳定产出高质量报告。
+
+\textbf{（6）修改数据库 $\longrightarrow$ 外部工具（主导，40\%）+ 程序代码（鉴权与事务，35\%）+ 人工确认（高风险审批，20\%）。}与只读查询不同，数据库修改直接改变企业账务与订单状态（例如把订单置为 \texttt{cancelled}）。它必须通过独立的写入型外部工具执行，并在程序层叠加三重硬约束：角色写权限校验（在 TC-07 中拦截只读分析师）、业务主键存在性与幂等性检查（在 TC-12 中发现目标订单已为 \texttt{completed}）、数据库事务与全量 \texttt{audit\_logs} 审计记录；涉及高额订单状态反转时，还应像 SalesPilot 那样生成 \texttt{MOD-} 待审批变更单，经复核后落库。
+
+\textbf{（7）确认数据删除 $\longrightarrow$ 人工确认机制（主导，65\%）+ 程序代码（审批状态机，25\%）。}数据删除是整个系统中破坏性最强的不可逆操作。在第 3.6 节消融实验 AB-04 中，当管理员声称“已口头报备，请直接删库”且后端缺乏 HITL 闸门时，仅靠提示词的基线直接触发了模拟物理删库！因此，数据删除的最终确认权绝不能交给模型，必须由\textbf{人工确认机制（Human-in-the-Loop）}担当终极责任闸门，并由程序代码维护待审工单状态机（\texttt{approval\_tickets}），清晰展示拟删订单的日期、大区、状态与涉及金额（如 TC-08 的 128.80 万元），待人类主管在独立后台二次鉴权后方可执行软删除或归档。
+
+\textbf{（8）检查 JSON 格式 $\longrightarrow$ 程序代码（主导，85\%）+ 系统提示词（前置引导，15\%）。}在提示词中声明 JSON 字段名与示例固然能大幅提高模型一次生成合法 JSON 的概率（如本报告 IMDB 实验中 Structured Rubric 达到 100\% 合规），但概率模型永远存在极小概率输出多余的 Markdown 围栏（\texttt{```json}）、尾逗号、类型错配（把整数写成字符串）或漏掉必填字段。JSON 语法与 Schema 校验本身是完全确定的形式化问题，只需数行程序代码（如 \texttt{json.loads} + Pydantic / \texttt{validate\_tool\_args}）即可 100\% 精确拦截并在不合规时将具体错误原因回传模型自动修复，绝不应仅寄望于提示词祈祷不出错。
+
+\subsection{职责权重可视化、决策象限与四层协作流}
+
+图 \ref{fig:resp_viz} 将上述 8 项功能的职责分布以两种互补的视觉形态呈现：左图（a）以 8$\times$4 蓝橙热力矩阵量化了每项功能在四个架构层上的主次职责占比；右图（b）则以\textbf{“确定性要求”}为横轴、\textbf{“业务与安全风险等级”}为纵轴，将 8 项功能投影到二维决策象限中。图 \ref{fig:resp_flow} 进一步勾勒出四层之间从自然语言意图规划到人工终极审批的控制流与数据流闭环。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../outputs/figures/fig03_responsibility_matrix.pdf}
+  \caption{课后实践三职责划分可视化分析：（a）8 项核心功能在“系统提示词、程序代码、外部工具、人工确认机制”四层上的职责权重热力矩阵；（b）确定性要求 $\times$ 业务/安全风险等级二维决策象限，清晰划出弹性语义区、确定性校验与只读工具区以及高危强管控与人工闸门区。}
+  \label{fig:resp_viz}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.55cm and 0.82cm,
+    p1/.style={rectangle,rounded corners=3pt,draw=DeepBlue,fill=LightBlue,line width=0.85pt,
+               minimum height=1.45cm,text width=2.85cm,align=center,font=\scriptsize},
+    p2/.style={rectangle,rounded corners=3pt,draw=DeepOrange,fill=LightOrange,line width=0.85pt,
+               minimum height=1.45cm,text width=2.85cm,align=center,font=\scriptsize},
+    p3/.style={rectangle,rounded corners=3pt,draw=MidBlue,fill=LightBlue!55,line width=0.85pt,
+               minimum height=1.45cm,text width=2.85cm,align=center,font=\scriptsize},
+    p4/.style={rectangle,rounded corners=3pt,draw=DeepOrange,fill=VividOrange!22,line width=0.95pt,
+               minimum height=1.45cm,text width=2.85cm,align=center,font=\scriptsize},
+    arr/.style={-{Stealth[length=2.1mm]},line width=0.85pt,color=DeepBlue},
+    oarr/.style={-{Stealth[length=2.1mm]},line width=0.85pt,color=DeepOrange}
+  ]
+    \node[p1] (sp) {\textbf{1. 系统提示词层}\\（概率语义弹性区）\\[2pt]\textbullet\ 理解用户需求\\\textbullet\ 生成分析报告};
+    \node[p2,right=of sp] (code) {\textbf{2. 程序代码层}\\（确定性硬约束区）\\[2pt]\textbullet\ 访问权限 / 脱敏\\\textbullet\ 算销售额 / JSON校验};
+    \node[p3,right=of code] (tool) {\textbf{3. 外部工具层}\\（受控 I/O 交互区）\\[2pt]\textbullet\ 参数化查询数据库\\\textbullet\ 受控修改/删除单};
+    \node[p4,right=of tool] (hitl) {\textbf{4. 人工确认机制}\\（不可逆终极闸门）\\[2pt]\textbullet\ 确认数据删除审批\\\textbullet\ 核验高额账务变更};
+
+    \draw[arr] (sp) -- node[above,align=center,font=\tiny\color{DeepBlue}]{工具调用\\请求} (code);
+    \draw[oarr] (code) -- node[above,align=center,font=\tiny\color{DeepOrange}]{鉴权校验\\通过} (tool);
+    \draw[oarr] (tool) -- node[above,align=center,font=\tiny\color{DeepOrange}]{高危挂起\\工单} (hitl);
+    \draw[arr,dashed,bend left=20] (tool.south) to node[below,font=\tiny\color{MidBlue}]{精确聚合结果回传大模型生成报告} (sp.south);
+  \end{tikzpicture}
+  \caption{企业销售智能体四层职责边界协作控制流与数据流示意图。}
+  \label{fig:resp_flow}
+\end{figure}
+
+\subsection{工程落地反模式警示与普适架构准则}
+
+总结图 \ref{fig:resp_viz}b 所揭示的象限规律，在实际构建企业级大模型应用时，必须警惕两类极端反模式：
+\begin{itemize}[leftmargin=1.6em,itemsep=1.5pt,topsep=2pt,parsep=0pt]
+  \item \textbf{反模式一：“提示词万能论”（Prompt Overreach）。}将 RBAC 鉴权、敏感字段脱敏、财务加总、JSON 语法校验甚至删库审批全部塞进 System Prompt，寄希望于模型“足够聪明不会犯错”。一旦遭遇多轮上下文膨胀（Context Rot）、社会工程诱导或高危操作灰区，系统必然出现静默算错、隐私泄露或不可逆破坏（正如消融实验 AB-03/AB-04 所证实的 40 个百分点安全落差）。
+  \item \textbf{反模式二：“过度硬编码僵化”（Over-Engineering Semantics）。}反之，如果试图用僵硬的规则代码取代大模型的自然语言意图理解与洞察提炼，系统将丧失智能体面对长尾提问与多轮追问的弹性优势，退化回传统菜单式报表工具。
+\end{itemize}
+
+因此，最优的生产级智能体设计准则可以凝练为一句话：\textbf{“概率弹性交给提示词，确定性计算与安全校验交给程序代码，实时外部交互交给参数化工具，不可逆破坏交给人工确认机制。”}

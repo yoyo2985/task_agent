@@ -1,0 +1,1722 @@
+{
+  "task": "附加任务扩展：传统监督学习基线、跨模型对照、置信度校准与级联路由仿真",
+  "classical_ml": {
+    "models": {
+      "TF-IDF + MultinomialNB": {
+        "full_25k_accuracy": 0.8693,
+        "sub_120_accuracy": 0.8917,
+        "sub_120_macro_f1": 0.8917,
+        "sub_120_errors": 13,
+        "confusion_matrix_120": [
+          [
+            53,
+            7
+          ],
+          [
+            6,
+            54
+          ]
+        ],
+        "length_buckets": {
+          "short": 0.925,
+          "medium": 0.95,
+          "long": 0.8
+        },
+        "fit_time_s": 17.95,
+        "infer_ms_per_sample": 0.0029,
+        "preds_120": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "TF-IDF + LogisticRegression": {
+        "full_25k_accuracy": 0.9024,
+        "sub_120_accuracy": 0.9167,
+        "sub_120_macro_f1": 0.9166,
+        "sub_120_errors": 10,
+        "confusion_matrix_120": [
+          [
+            57,
+            3
+          ],
+          [
+            7,
+            53
+          ]
+        ],
+        "length_buckets": {
+          "short": 0.975,
+          "medium": 0.975,
+          "long": 0.8
+        },
+        "fit_time_s": 18.28,
+        "infer_ms_per_sample": 0.002,
+        "preds_120": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "TF-IDF + LinearSVC": {
+        "full_25k_accuracy": 0.8998,
+        "sub_120_accuracy": 0.9333,
+        "sub_120_macro_f1": 0.9333,
+        "sub_120_errors": 8,
+        "confusion_matrix_120": [
+          [
+            57,
+            3
+          ],
+          [
+            5,
+            55
+          ]
+        ],
+        "length_buckets": {
+          "short": 0.975,
+          "medium": 0.975,
+          "long": 0.85
+        },
+        "fit_time_s": 18.3,
+        "infer_ms_per_sample": 0.0027,
+        "preds_120": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "top_features": {
+      "positive": [
+        {
+          "term": "great",
+          "weight": 7.923
+        },
+        {
+          "term": "excellent",
+          "weight": 6.938
+        },
+        {
+          "term": "perfect",
+          "weight": 5.877
+        },
+        {
+          "term": "wonderful",
+          "weight": 5.507
+        },
+        {
+          "term": "amazing",
+          "weight": 4.786
+        },
+        {
+          "term": "today",
+          "weight": 4.397
+        },
+        {
+          "term": "the best",
+          "weight": 4.337
+        },
+        {
+          "term": "fun",
+          "weight": 4.231
+        },
+        {
+          "term": "best",
+          "weight": 4.172
+        },
+        {
+          "term": "loved",
+          "weight": 4.08
+        },
+        {
+          "term": "superb",
+          "weight": 3.918
+        },
+        {
+          "term": "brilliant",
+          "weight": 3.885
+        }
+      ],
+      "negative": [
+        {
+          "term": "bad",
+          "weight": -8.752
+        },
+        {
+          "term": "worst",
+          "weight": -8.689
+        },
+        {
+          "term": "awful",
+          "weight": -7.528
+        },
+        {
+          "term": "boring",
+          "weight": -6.897
+        },
+        {
+          "term": "the worst",
+          "weight": -6.789
+        },
+        {
+          "term": "poor",
+          "weight": -6.258
+        },
+        {
+          "term": "waste",
+          "weight": -6.098
+        },
+        {
+          "term": "terrible",
+          "weight": -5.523
+        },
+        {
+          "term": "dull",
+          "weight": -5.157
+        },
+        {
+          "term": "nothing",
+          "weight": -5.079
+        },
+        {
+          "term": "worse",
+          "weight": -5.052
+        },
+        {
+          "term": "poorly",
+          "weight": -4.959
+        }
+      ]
+    },
+    "svd_explained_var": [
+      0.0017,
+      0.0032
+    ],
+    "semantic_points_120": [
+      {
+        "sample_id": 1,
+        "label": 0,
+        "word_count": 653,
+        "svd1": 0.2685,
+        "svd2": -0.076,
+        "lr_margin": 0.3242
+      },
+      {
+        "sample_id": 2,
+        "label": 1,
+        "word_count": 571,
+        "svd1": 0.2933,
+        "svd2": -0.0052,
+        "lr_margin": -2.5746
+      },
+      {
+        "sample_id": 3,
+        "label": 0,
+        "word_count": 107,
+        "svd1": 0.1751,
+        "svd2": 0.0086,
+        "lr_margin": -2.6901
+      },
+      {
+        "sample_id": 4,
+        "label": 0,
+        "word_count": 425,
+        "svd1": 0.2786,
+        "svd2": -0.04,
+        "lr_margin": -0.6869
+      },
+      {
+        "sample_id": 5,
+        "label": 1,
+        "word_count": 499,
+        "svd1": 0.2696,
+        "svd2": -0.0588,
+        "lr_margin": 1.6038
+      },
+      {
+        "sample_id": 6,
+        "label": 1,
+        "word_count": 195,
+        "svd1": 0.2222,
+        "svd2": -0.0238,
+        "lr_margin": 2.8343
+      },
+      {
+        "sample_id": 7,
+        "label": 0,
+        "word_count": 200,
+        "svd1": 0.233,
+        "svd2": 0.0459,
+        "lr_margin": -3.7047
+      },
+      {
+        "sample_id": 8,
+        "label": 0,
+        "word_count": 50,
+        "svd1": 0.1678,
+        "svd2": 0.0885,
+        "lr_margin": -2.6935
+      },
+      {
+        "sample_id": 9,
+        "label": 1,
+        "word_count": 341,
+        "svd1": 0.18,
+        "svd2": -0.0584,
+        "lr_margin": -0.0498
+      },
+      {
+        "sample_id": 10,
+        "label": 1,
+        "word_count": 238,
+        "svd1": 0.2198,
+        "svd2": 0.0063,
+        "lr_margin": 3.3856
+      },
+      {
+        "sample_id": 11,
+        "label": 0,
+        "word_count": 333,
+        "svd1": 0.2379,
+        "svd2": -0.0493,
+        "lr_margin": -1.9481
+      },
+      {
+        "sample_id": 12,
+        "label": 0,
+        "word_count": 124,
+        "svd1": 0.2091,
+        "svd2": 0.0262,
+        "lr_margin": -2.5669
+      },
+      {
+        "sample_id": 13,
+        "label": 1,
+        "word_count": 159,
+        "svd1": 0.1893,
+        "svd2": 0.0091,
+        "lr_margin": 0.7253
+      },
+      {
+        "sample_id": 14,
+        "label": 0,
+        "word_count": 331,
+        "svd1": 0.2216,
+        "svd2": -0.0441,
+        "lr_margin": -0.2449
+      },
+      {
+        "sample_id": 15,
+        "label": 1,
+        "word_count": 116,
+        "svd1": 0.1487,
+        "svd2": -0.0452,
+        "lr_margin": 2.6743
+      },
+      {
+        "sample_id": 16,
+        "label": 1,
+        "word_count": 281,
+        "svd1": 0.1863,
+        "svd2": -0.0933,
+        "lr_margin": 2.798
+      },
+      {
+        "sample_id": 17,
+        "label": 1,
+        "word_count": 259,
+        "svd1": 0.185,
+        "svd2": -0.1156,
+        "lr_margin": 0.8082
+      },
+      {
+        "sample_id": 18,
+        "label": 1,
+        "word_count": 580,
+        "svd1": 0.2827,
+        "svd2": -0.0393,
+        "lr_margin": 3.2938
+      },
+      {
+        "sample_id": 19,
+        "label": 0,
+        "word_count": 356,
+        "svd1": 0.2398,
+        "svd2": -0.0362,
+        "lr_margin": -2.9097
+      },
+      {
+        "sample_id": 20,
+        "label": 0,
+        "word_count": 140,
+        "svd1": 0.2078,
+        "svd2": 0.0057,
+        "lr_margin": -1.33
+      },
+      {
+        "sample_id": 21,
+        "label": 1,
+        "word_count": 359,
+        "svd1": 0.2374,
+        "svd2": -0.0504,
+        "lr_margin": 1.6859
+      },
+      {
+        "sample_id": 22,
+        "label": 0,
+        "word_count": 150,
+        "svd1": 0.2244,
+        "svd2": 0.0498,
+        "lr_margin": -2.8515
+      },
+      {
+        "sample_id": 23,
+        "label": 1,
+        "word_count": 111,
+        "svd1": 0.1656,
+        "svd2": -0.0311,
+        "lr_margin": 1.6175
+      },
+      {
+        "sample_id": 24,
+        "label": 1,
+        "word_count": 124,
+        "svd1": 0.1599,
+        "svd2": -0.0146,
+        "lr_margin": 0.8814
+      },
+      {
+        "sample_id": 25,
+        "label": 1,
+        "word_count": 130,
+        "svd1": 0.185,
+        "svd2": 0.0159,
+        "lr_margin": 1.1302
+      },
+      {
+        "sample_id": 26,
+        "label": 0,
+        "word_count": 334,
+        "svd1": 0.2481,
+        "svd2": -0.0512,
+        "lr_margin": -1.9577
+      },
+      {
+        "sample_id": 27,
+        "label": 1,
+        "word_count": 243,
+        "svd1": 0.2146,
+        "svd2": -0.0391,
+        "lr_margin": 3.7505
+      },
+      {
+        "sample_id": 28,
+        "label": 1,
+        "word_count": 111,
+        "svd1": 0.1765,
+        "svd2": -0.0257,
+        "lr_margin": 2.5567
+      },
+      {
+        "sample_id": 29,
+        "label": 0,
+        "word_count": 259,
+        "svd1": 0.248,
+        "svd2": 0.1025,
+        "lr_margin": -3.4198
+      },
+      {
+        "sample_id": 30,
+        "label": 1,
+        "word_count": 143,
+        "svd1": 0.1984,
+        "svd2": 0.0892,
+        "lr_margin": -1.3522
+      },
+      {
+        "sample_id": 31,
+        "label": 0,
+        "word_count": 94,
+        "svd1": 0.1795,
+        "svd2": 0.1323,
+        "lr_margin": -2.469
+      },
+      {
+        "sample_id": 32,
+        "label": 1,
+        "word_count": 224,
+        "svd1": 0.1986,
+        "svd2": -0.0565,
+        "lr_margin": 0.0193
+      },
+      {
+        "sample_id": 33,
+        "label": 1,
+        "word_count": 117,
+        "svd1": 0.186,
+        "svd2": -0.0427,
+        "lr_margin": 2.6826
+      },
+      {
+        "sample_id": 34,
+        "label": 1,
+        "word_count": 131,
+        "svd1": 0.1873,
+        "svd2": -0.0456,
+        "lr_margin": 1.1439
+      },
+      {
+        "sample_id": 35,
+        "label": 0,
+        "word_count": 356,
+        "svd1": 0.2564,
+        "svd2": -0.0208,
+        "lr_margin": 0.4152
+      },
+      {
+        "sample_id": 36,
+        "label": 1,
+        "word_count": 127,
+        "svd1": 0.1693,
+        "svd2": -0.0468,
+        "lr_margin": 2.0488
+      },
+      {
+        "sample_id": 37,
+        "label": 0,
+        "word_count": 458,
+        "svd1": 0.2703,
+        "svd2": 0.0213,
+        "lr_margin": -3.8664
+      },
+      {
+        "sample_id": 38,
+        "label": 1,
+        "word_count": 189,
+        "svd1": 0.1689,
+        "svd2": -0.0714,
+        "lr_margin": 1.7406
+      },
+      {
+        "sample_id": 39,
+        "label": 1,
+        "word_count": 344,
+        "svd1": 0.2084,
+        "svd2": -0.045,
+        "lr_margin": -0.1804
+      },
+      {
+        "sample_id": 40,
+        "label": 1,
+        "word_count": 103,
+        "svd1": 0.1506,
+        "svd2": -0.0166,
+        "lr_margin": 0.5607
+      },
+      {
+        "sample_id": 41,
+        "label": 0,
+        "word_count": 184,
+        "svd1": 0.2047,
+        "svd2": 0.0123,
+        "lr_margin": -0.8696
+      },
+      {
+        "sample_id": 42,
+        "label": 0,
+        "word_count": 277,
+        "svd1": 0.2375,
+        "svd2": -0.0076,
+        "lr_margin": -1.5871
+      },
+      {
+        "sample_id": 43,
+        "label": 0,
+        "word_count": 168,
+        "svd1": 0.2083,
+        "svd2": 0.037,
+        "lr_margin": -2.544
+      },
+      {
+        "sample_id": 44,
+        "label": 1,
+        "word_count": 231,
+        "svd1": 0.1961,
+        "svd2": -0.0448,
+        "lr_margin": 2.127
+      },
+      {
+        "sample_id": 45,
+        "label": 1,
+        "word_count": 171,
+        "svd1": 0.2235,
+        "svd2": 0.0759,
+        "lr_margin": 0.6912
+      },
+      {
+        "sample_id": 46,
+        "label": 1,
+        "word_count": 48,
+        "svd1": 0.1456,
+        "svd2": 0.0807,
+        "lr_margin": 3.7521
+      },
+      {
+        "sample_id": 47,
+        "label": 1,
+        "word_count": 387,
+        "svd1": 0.2151,
+        "svd2": -0.034,
+        "lr_margin": 2.6494
+      },
+      {
+        "sample_id": 48,
+        "label": 1,
+        "word_count": 461,
+        "svd1": 0.2204,
+        "svd2": -0.116,
+        "lr_margin": 2.428
+      },
+      {
+        "sample_id": 49,
+        "label": 0,
+        "word_count": 354,
+        "svd1": 0.2198,
+        "svd2": -0.0926,
+        "lr_margin": -0.1942
+      },
+      {
+        "sample_id": 50,
+        "label": 1,
+        "word_count": 221,
+        "svd1": 0.2016,
+        "svd2": -0.0447,
+        "lr_margin": 1.5796
+      },
+      {
+        "sample_id": 51,
+        "label": 1,
+        "word_count": 130,
+        "svd1": 0.1847,
+        "svd2": -0.0541,
+        "lr_margin": 1.1568
+      },
+      {
+        "sample_id": 52,
+        "label": 0,
+        "word_count": 164,
+        "svd1": 0.2402,
+        "svd2": 0.1001,
+        "lr_margin": -3.6134
+      },
+      {
+        "sample_id": 53,
+        "label": 0,
+        "word_count": 121,
+        "svd1": 0.1947,
+        "svd2": 0.0436,
+        "lr_margin": -2.4511
+      },
+      {
+        "sample_id": 54,
+        "label": 1,
+        "word_count": 582,
+        "svd1": 0.2692,
+        "svd2": -0.0498,
+        "lr_margin": 2.818
+      },
+      {
+        "sample_id": 55,
+        "label": 1,
+        "word_count": 51,
+        "svd1": 0.1283,
+        "svd2": 0.0356,
+        "lr_margin": 3.5167
+      },
+      {
+        "sample_id": 56,
+        "label": 1,
+        "word_count": 351,
+        "svd1": 0.1976,
+        "svd2": -0.094,
+        "lr_margin": 2.3602
+      },
+      {
+        "sample_id": 57,
+        "label": 1,
+        "word_count": 175,
+        "svd1": 0.1631,
+        "svd2": -0.0289,
+        "lr_margin": 0.315
+      },
+      {
+        "sample_id": 58,
+        "label": 1,
+        "word_count": 167,
+        "svd1": 0.214,
+        "svd2": -0.0499,
+        "lr_margin": -0.0873
+      },
+      {
+        "sample_id": 59,
+        "label": 1,
+        "word_count": 127,
+        "svd1": 0.2071,
+        "svd2": 0.0413,
+        "lr_margin": 1.87
+      },
+      {
+        "sample_id": 60,
+        "label": 1,
+        "word_count": 171,
+        "svd1": 0.2072,
+        "svd2": -0.0347,
+        "lr_margin": 2.1519
+      },
+      {
+        "sample_id": 61,
+        "label": 0,
+        "word_count": 73,
+        "svd1": 0.1897,
+        "svd2": 0.1561,
+        "lr_margin": -3.2396
+      },
+      {
+        "sample_id": 62,
+        "label": 0,
+        "word_count": 125,
+        "svd1": 0.2023,
+        "svd2": 0.046,
+        "lr_margin": -2.0671
+      },
+      {
+        "sample_id": 63,
+        "label": 1,
+        "word_count": 277,
+        "svd1": 0.2287,
+        "svd2": -0.0478,
+        "lr_margin": 3.0773
+      },
+      {
+        "sample_id": 64,
+        "label": 0,
+        "word_count": 102,
+        "svd1": 0.1847,
+        "svd2": 0.0585,
+        "lr_margin": -1.176
+      },
+      {
+        "sample_id": 65,
+        "label": 0,
+        "word_count": 272,
+        "svd1": 0.211,
+        "svd2": -0.0038,
+        "lr_margin": -1.7275
+      },
+      {
+        "sample_id": 66,
+        "label": 0,
+        "word_count": 599,
+        "svd1": 0.2693,
+        "svd2": -0.0306,
+        "lr_margin": -2.9376
+      },
+      {
+        "sample_id": 67,
+        "label": 1,
+        "word_count": 115,
+        "svd1": 0.1612,
+        "svd2": 0.0156,
+        "lr_margin": 1.487
+      },
+      {
+        "sample_id": 68,
+        "label": 0,
+        "word_count": 143,
+        "svd1": 0.171,
+        "svd2": -0.0415,
+        "lr_margin": -0.5161
+      },
+      {
+        "sample_id": 69,
+        "label": 0,
+        "word_count": 129,
+        "svd1": 0.2174,
+        "svd2": 0.0428,
+        "lr_margin": -1.8168
+      },
+      {
+        "sample_id": 70,
+        "label": 1,
+        "word_count": 404,
+        "svd1": 0.2192,
+        "svd2": -0.0754,
+        "lr_margin": 2.0777
+      },
+      {
+        "sample_id": 71,
+        "label": 0,
+        "word_count": 364,
+        "svd1": 0.2627,
+        "svd2": -0.0308,
+        "lr_margin": -4.4814
+      },
+      {
+        "sample_id": 72,
+        "label": 0,
+        "word_count": 151,
+        "svd1": 0.2174,
+        "svd2": 0.0099,
+        "lr_margin": -1.5237
+      },
+      {
+        "sample_id": 73,
+        "label": 1,
+        "word_count": 145,
+        "svd1": 0.1991,
+        "svd2": -0.0123,
+        "lr_margin": 1.5544
+      },
+      {
+        "sample_id": 74,
+        "label": 0,
+        "word_count": 108,
+        "svd1": 0.1692,
+        "svd2": 0.0544,
+        "lr_margin": -1.3138
+      },
+      {
+        "sample_id": 75,
+        "label": 0,
+        "word_count": 381,
+        "svd1": 0.2855,
+        "svd2": -0.0012,
+        "lr_margin": -0.1196
+      },
+      {
+        "sample_id": 76,
+        "label": 1,
+        "word_count": 328,
+        "svd1": 0.2522,
+        "svd2": 0.0443,
+        "lr_margin": -0.5624
+      },
+      {
+        "sample_id": 77,
+        "label": 1,
+        "word_count": 225,
+        "svd1": 0.2139,
+        "svd2": 0.0061,
+        "lr_margin": 2.3574
+      },
+      {
+        "sample_id": 78,
+        "label": 0,
+        "word_count": 131,
+        "svd1": 0.2245,
+        "svd2": 0.0866,
+        "lr_margin": -2.0082
+      },
+      {
+        "sample_id": 79,
+        "label": 1,
+        "word_count": 609,
+        "svd1": 0.2683,
+        "svd2": 0.0013,
+        "lr_margin": 0.2308
+      },
+      {
+        "sample_id": 80,
+        "label": 1,
+        "word_count": 405,
+        "svd1": 0.2479,
+        "svd2": -0.0169,
+        "lr_margin": 1.4297
+      },
+      {
+        "sample_id": 81,
+        "label": 1,
+        "word_count": 52,
+        "svd1": 0.1377,
+        "svd2": 0.0134,
+        "lr_margin": 2.1554
+      },
+      {
+        "sample_id": 82,
+        "label": 0,
+        "word_count": 359,
+        "svd1": 0.2812,
+        "svd2": 0.0648,
+        "lr_margin": -2.2367
+      },
+      {
+        "sample_id": 83,
+        "label": 1,
+        "word_count": 127,
+        "svd1": 0.1904,
+        "svd2": -0.0397,
+        "lr_margin": 1.7953
+      },
+      {
+        "sample_id": 84,
+        "label": 0,
+        "word_count": 313,
+        "svd1": 0.2321,
+        "svd2": -0.0772,
+        "lr_margin": 0.8415
+      },
+      {
+        "sample_id": 85,
+        "label": 0,
+        "word_count": 201,
+        "svd1": 0.2252,
+        "svd2": -0.0104,
+        "lr_margin": -0.5546
+      },
+      {
+        "sample_id": 86,
+        "label": 0,
+        "word_count": 160,
+        "svd1": 0.2016,
+        "svd2": -0.0138,
+        "lr_margin": -0.9557
+      },
+      {
+        "sample_id": 87,
+        "label": 0,
+        "word_count": 101,
+        "svd1": 0.1726,
+        "svd2": 0.0297,
+        "lr_margin": -2.8359
+      },
+      {
+        "sample_id": 88,
+        "label": 0,
+        "word_count": 120,
+        "svd1": 0.1167,
+        "svd2": -0.0558,
+        "lr_margin": -0.9477
+      },
+      {
+        "sample_id": 89,
+        "label": 1,
+        "word_count": 288,
+        "svd1": 0.2297,
+        "svd2": -0.019,
+        "lr_margin": 0.8675
+      },
+      {
+        "sample_id": 90,
+        "label": 1,
+        "word_count": 694,
+        "svd1": 0.2975,
+        "svd2": -0.0753,
+        "lr_margin": 3.1102
+      },
+      {
+        "sample_id": 91,
+        "label": 1,
+        "word_count": 325,
+        "svd1": 0.2224,
+        "svd2": -0.0888,
+        "lr_margin": 1.2728
+      },
+      {
+        "sample_id": 92,
+        "label": 0,
+        "word_count": 259,
+        "svd1": 0.2393,
+        "svd2": 0.0139,
+        "lr_margin": -4.0374
+      },
+      {
+        "sample_id": 93,
+        "label": 1,
+        "word_count": 330,
+        "svd1": 0.2124,
+        "svd2": -0.062,
+        "lr_margin": 0.3844
+      },
+      {
+        "sample_id": 94,
+        "label": 1,
+        "word_count": 767,
+        "svd1": 0.3055,
+        "svd2": -0.0687,
+        "lr_margin": 1.1876
+      },
+      {
+        "sample_id": 95,
+        "label": 0,
+        "word_count": 452,
+        "svd1": 0.2879,
+        "svd2": 0.061,
+        "lr_margin": -3.9702
+      },
+      {
+        "sample_id": 96,
+        "label": 0,
+        "word_count": 202,
+        "svd1": 0.198,
+        "svd2": 0.022,
+        "lr_margin": -3.5333
+      },
+      {
+        "sample_id": 97,
+        "label": 1,
+        "word_count": 447,
+        "svd1": 0.2489,
+        "svd2": -0.1348,
+        "lr_margin": 4.7086
+      },
+      {
+        "sample_id": 98,
+        "label": 0,
+        "word_count": 276,
+        "svd1": 0.2602,
+        "svd2": 0.0475,
+        "lr_margin": -1.3851
+      },
+      {
+        "sample_id": 99,
+        "label": 0,
+        "word_count": 130,
+        "svd1": 0.1709,
+        "svd2": -0.0918,
+        "lr_margin": -0.2621
+      },
+      {
+        "sample_id": 100,
+        "label": 0,
+        "word_count": 102,
+        "svd1": 0.175,
+        "svd2": 0.0364,
+        "lr_margin": -2.4573
+      },
+      {
+        "sample_id": 101,
+        "label": 1,
+        "word_count": 186,
+        "svd1": 0.1895,
+        "svd2": -0.0262,
+        "lr_margin": 1.9777
+      },
+      {
+        "sample_id": 102,
+        "label": 1,
+        "word_count": 255,
+        "svd1": 0.2203,
+        "svd2": -0.0549,
+        "lr_margin": 2.5156
+      },
+      {
+        "sample_id": 103,
+        "label": 0,
+        "word_count": 152,
+        "svd1": 0.2077,
+        "svd2": 0.0604,
+        "lr_margin": -3.1406
+      },
+      {
+        "sample_id": 104,
+        "label": 0,
+        "word_count": 588,
+        "svd1": 0.235,
+        "svd2": -0.05,
+        "lr_margin": -2.0238
+      },
+      {
+        "sample_id": 105,
+        "label": 0,
+        "word_count": 287,
+        "svd1": 0.2188,
+        "svd2": -0.0471,
+        "lr_margin": -0.7429
+      },
+      {
+        "sample_id": 106,
+        "label": 0,
+        "word_count": 194,
+        "svd1": 0.2201,
+        "svd2": 0.0061,
+        "lr_margin": -3.1459
+      },
+      {
+        "sample_id": 107,
+        "label": 0,
+        "word_count": 183,
+        "svd1": 0.21,
+        "svd2": 0.0174,
+        "lr_margin": -1.8379
+      },
+      {
+        "sample_id": 108,
+        "label": 0,
+        "word_count": 210,
+        "svd1": 0.2171,
+        "svd2": -0.0265,
+        "lr_margin": -1.1703
+      },
+      {
+        "sample_id": 109,
+        "label": 0,
+        "word_count": 82,
+        "svd1": 0.1603,
+        "svd2": 0.0718,
+        "lr_margin": -1.8425
+      },
+      {
+        "sample_id": 110,
+        "label": 0,
+        "word_count": 554,
+        "svd1": 0.2463,
+        "svd2": -0.0329,
+        "lr_margin": -0.9078
+      },
+      {
+        "sample_id": 111,
+        "label": 1,
+        "word_count": 79,
+        "svd1": 0.1573,
+        "svd2": -0.0211,
+        "lr_margin": 2.0895
+      },
+      {
+        "sample_id": 112,
+        "label": 1,
+        "word_count": 107,
+        "svd1": 0.2018,
+        "svd2": 0.0493,
+        "lr_margin": 0.8557
+      },
+      {
+        "sample_id": 113,
+        "label": 1,
+        "word_count": 730,
+        "svd1": 0.265,
+        "svd2": -0.0499,
+        "lr_margin": -0.1495
+      },
+      {
+        "sample_id": 114,
+        "label": 0,
+        "word_count": 132,
+        "svd1": 0.226,
+        "svd2": 0.1267,
+        "lr_margin": -3.5864
+      },
+      {
+        "sample_id": 115,
+        "label": 0,
+        "word_count": 133,
+        "svd1": 0.1989,
+        "svd2": 0.1001,
+        "lr_margin": -0.6261
+      },
+      {
+        "sample_id": 116,
+        "label": 0,
+        "word_count": 292,
+        "svd1": 0.2249,
+        "svd2": -0.0342,
+        "lr_margin": -0.9386
+      },
+      {
+        "sample_id": 117,
+        "label": 0,
+        "word_count": 417,
+        "svd1": 0.2649,
+        "svd2": 0.0164,
+        "lr_margin": -4.9293
+      },
+      {
+        "sample_id": 118,
+        "label": 0,
+        "word_count": 375,
+        "svd1": 0.2345,
+        "svd2": -0.0404,
+        "lr_margin": -1.5793
+      },
+      {
+        "sample_id": 119,
+        "label": 0,
+        "word_count": 308,
+        "svd1": 0.265,
+        "svd2": 0.1076,
+        "lr_margin": -2.1949
+      },
+      {
+        "sample_id": 120,
+        "label": 1,
+        "word_count": 151,
+        "svd1": 0.1766,
+        "svd2": 0.0247,
+        "lr_margin": 2.1745
+      }
+    ]
+  },
+  "qwen4_zero_shot": {
+    "strategy": "qwen4_zero_shot",
+    "n_samples": 120,
+    "correct_count": 116,
+    "error_count": 4,
+    "accuracy": 0.9667,
+    "macro_precision": 0.9672,
+    "macro_recall": 0.9667,
+    "macro_f1": 0.9667,
+    "per_class": {
+      "negative": {
+        "precision": 0.9516,
+        "recall": 0.9833,
+        "f1": 0.9672
+      },
+      "positive": {
+        "precision": 0.9828,
+        "recall": 0.95,
+        "f1": 0.9661
+      }
+    },
+    "confusion_matrix": [
+      [
+        59,
+        1
+      ],
+      [
+        3,
+        57
+      ]
+    ],
+    "length_buckets": {
+      "short": {
+        "count": 40,
+        "correct": 40,
+        "accuracy": 1.0
+      },
+      "medium": {
+        "count": 40,
+        "correct": 39,
+        "accuracy": 0.975
+      },
+      "long": {
+        "count": 40,
+        "correct": 37,
+        "accuracy": 0.925
+      }
+    },
+    "avg_latency_s": 0.511,
+    "median_latency_s": 0.369,
+    "avg_prompt_tokens": 369.2,
+    "avg_completion_tokens": 26.5,
+    "avg_total_tokens": 395.7,
+    "total_tokens_sum": 47487
+  },
+  "calibration_and_cascade": {
+    "risk_coverage_curve": [
+      {
+        "threshold": 0.5,
+        "coverage": 1.0,
+        "human_review_rate": 0.0,
+        "auto_count": 120,
+        "auto_accuracy": 0.9667,
+        "errors_caught_of_4": 0
+      },
+      {
+        "threshold": 0.6,
+        "coverage": 1.0,
+        "human_review_rate": 0.0,
+        "auto_count": 120,
+        "auto_accuracy": 0.9667,
+        "errors_caught_of_4": 0
+      },
+      {
+        "threshold": 0.65,
+        "coverage": 0.975,
+        "human_review_rate": 0.025,
+        "auto_count": 117,
+        "auto_accuracy": 0.9829,
+        "errors_caught_of_4": 2
+      },
+      {
+        "threshold": 0.7,
+        "coverage": 0.9667,
+        "human_review_rate": 0.0333,
+        "auto_count": 116,
+        "auto_accuracy": 0.9828,
+        "errors_caught_of_4": 2
+      },
+      {
+        "threshold": 0.75,
+        "coverage": 0.95,
+        "human_review_rate": 0.05,
+        "auto_count": 114,
+        "auto_accuracy": 0.9912,
+        "errors_caught_of_4": 3
+      },
+      {
+        "threshold": 0.8,
+        "coverage": 0.9417,
+        "human_review_rate": 0.0583,
+        "auto_count": 113,
+        "auto_accuracy": 0.9912,
+        "errors_caught_of_4": 3
+      },
+      {
+        "threshold": 0.85,
+        "coverage": 0.9167,
+        "human_review_rate": 0.0833,
+        "auto_count": 110,
+        "auto_accuracy": 1.0,
+        "errors_caught_of_4": 4
+      },
+      {
+        "threshold": 0.9,
+        "coverage": 0.875,
+        "human_review_rate": 0.125,
+        "auto_count": 105,
+        "auto_accuracy": 1.0,
+        "errors_caught_of_4": 4
+      },
+      {
+        "threshold": 0.92,
+        "coverage": 0.8333,
+        "human_review_rate": 0.1667,
+        "auto_count": 100,
+        "auto_accuracy": 1.0,
+        "errors_caught_of_4": 4
+      },
+      {
+        "threshold": 0.95,
+        "coverage": 0.675,
+        "human_review_rate": 0.325,
+        "auto_count": 81,
+        "auto_accuracy": 1.0,
+        "errors_caught_of_4": 4
+      },
+      {
+        "threshold": 0.97,
+        "coverage": 0.4833,
+        "human_review_rate": 0.5167,
+        "auto_count": 58,
+        "auto_accuracy": 1.0,
+        "errors_caught_of_4": 4
+      }
+    ],
+    "cascaded_strategies": {
+      "length_gated_zero_to_few": {
+        "name": "长度门控级联（短/中 Zero-shot + 长评 4-shot）",
+        "accuracy": 0.975,
+        "avg_tokens": 524.6,
+        "avg_latency_s": 0.943
+      },
+      "three_model_vote_ensemble": {
+        "name": "跨模型三路投票集成（DS-Few + DS-Struct + Qwen4）",
+        "accuracy": 0.975
+      },
+      "confidence_gated_hitl_085": {
+        "name": "置信度门控 HITL（conf<0.85 转人工复核）",
+        "human_review_count": 10,
+        "human_review_rate": 0.0833,
+        "auto_part_accuracy": 1.0,
+        "system_effective_accuracy": 1.0
+      }
+    },
+    "pairwise_agreement": {
+      "models": [
+        "TF-IDF+LR\n(25k监督)",
+        "Qwen4\nZero-shot",
+        "DeepSeek\nZero-shot",
+        "DeepSeek\n4-shot",
+        "DeepSeek\nStructured"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.9333,
+          0.9333,
+          0.925,
+          0.9333
+        ],
+        [
+          0.9333,
+          1.0,
+          1.0,
+          0.9917,
+          0.9833
+        ],
+        [
+          0.9333,
+          1.0,
+          1.0,
+          0.9917,
+          0.9833
+        ],
+        [
+          0.925,
+          0.9917,
+          0.9917,
+          1.0,
+          0.9917
+        ],
+        [
+          0.9333,
+          0.9833,
+          0.9833,
+          0.9917,
+          1.0
+        ]
+      ]
+    }
+  }
+}

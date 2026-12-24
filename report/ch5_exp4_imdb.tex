@@ -1,0 +1,197 @@
+% ==================== 第 5 章：附加任务：基于 API 的 IMDB 影评情感分类深度基准研究 ====================
+\section{附加任务：基于 API 的 IMDB 电影评论情感分类深度基准研究}
+
+\subsection{无泄露分层抽样协议与三类提示工程策略设计}
+
+附加任务要求通过编写 Python 脚本调用大模型 API 完成 IMDB 电影评论情感二分类任务（Positive vs Negative）。为了使该项实验具备严格的统计学严谨性与学术研究深度，而非简单的“随便测几条样本文本”，我在 \texttt{src/prepare\_imdb.py}、\texttt{src/exp4\_imdb\_classify.py} 与 \texttt{src/exp4b\_imdb\_ml\_and\_cross\_model.py} 中构建了一套完整的\textbf{零泄露分层抽样—跨范式对照—置信度校准—级联路由}评测基准：
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=1.5pt,topsep=2pt,parsep=0pt]
+  \item \textbf{官方数据源与双向分层抽样：}直接下载斯坦福官方 \texttt{stanfordnlp/imdb} 数据集的完整 \texttt{train}（25,000 条）与 \texttt{test}（25,000 条）Parquet 原始文件，统一清洗 \texttt{<br />} 等 HTML 转义字符并剔除极端过短（$<25$ 词）或过长（$>800$ 词）噪声样本后，固定随机种子 \texttt{seed=42} 从官方测试集按“\textbf{情感极性（2 类） $\times$ 文本词长桶（3 档）}”等额分层抽取 \textbf{120 条测试影评}——正面与负面各 60 条，短评（$<150$ 词）、中评（150--299 词）与长评（$\ge 300$ 词）各 40 条（每桶正负各 20 条），并完整固化原始测试集索引至 \texttt{data/imdb\_test\_120.json}。
+  \item \textbf{严格防泄露少样本池：}Few-shot 策略所用的 4 条示范影评（正面 2 条、负面 2 条，词长均在 45--110 词之间）全部严格抽取自官方 \texttt{train} 划分，确保与测试集零重叠、零泄露。
+  \item \textbf{传统监督学习强基线构建：}为了客观衡量零/少样本大模型 API 相对传统 NLP 方法的真实代差，利用全部 \textbf{25,000 条官方训练影评}，基于 \texttt{TfidfVectorizer}（30,000 维 unigram + bigram 特征，次线性词频缩放）训练了三组经典监督分类器——\texttt{MultinomialNB}、\texttt{LogisticRegression}（$C=2.0$）与 \texttt{LinearSVC}（$C=0.5$），同步报告其在完整 25,000 条测试集及完全相同的 120 条分层子集上的表现。
+  \item \textbf{多家族大模型与三类提示策略对照：}固定 \texttt{temperature=0.0} 以确保分类结果可复现，累计执行 $120 \times 4 = 480$ 次真实 API 调用，横向对比 \texttt{Qwen4-35B-A3B}（Zero-shot）以及 \texttt{DeepSeek-V4.1-Flash} 在三种递进提示词策略下的表现。
+\end{enumerate}
+
+以下给出三种提示工程策略的核心指令原文规范（实现于 \texttt{build\_messages} 函数）：
+
+\begin{academictext}{IMDB 分类三类提示词策略设计规范}
+\textbf{策略 A（Zero-shot 零样本基线）：}\\
+System：\texttt{You are a sentiment classifier for IMDB movie reviews. Output ONLY one word: positive or negative.}\\
+User：\texttt{Classify the overall sentiment of the following movie review as either 'positive' or 'negative'. Review: \{text\} Sentiment:}
+
+\textbf{策略 B（Few-shot 4-shot 少样本引导）：}\\
+在 User 消息前置 4 条来自官方 \texttt{train} 集的平衡示范样本（正、负、正、负交替排列，每条附带 \texttt{Review: ... / Sentiment: positive|negative}），随后追加待分类目标影评，引导模型对齐 IMDB 标注口径。
+
+\textbf{策略 C（Structured Rubric 角色 + 评判规则 + 严格 JSON 结构化输出）：}\\
+System 设定资深影评情感标注专家角色，明确两条核心判别规则：（1）严格区分客观剧情复述与影评人的真实主观评价；（2）高度警惕反讽、讽刺及“先抑后扬/先扬后抑”转折（重点加权影评人的最终总评立场）；并要求仅返回一个合法 JSON 对象：\texttt{\{"sentiment": "positive"|"negative", "confidence": <0.50-1.00>, "mixed\_or\_sarcastic": <bool>, "evidence": "<short phrase <=15 words>"\}}，由程序代码执行 \texttt{json.loads} 确定性解析与 Schema 校验。
+\end{academictext}
+
+\subsection{跨范式全景基准：传统监督学习基线 vs 多家族大模型 API}
+
+表 \ref{tab:imdb_full_bench} 汇总了全部 7 组跨范式模型/策略（3 组 25,000 样本传统监督学习模型 + 4 组零/少样本大模型 API 配置）在同一批 120 条分层 IMDB 测试集上的准确率、Macro-F1、错分例数、推理延迟与 Token 消耗；图 \ref{fig:imdb_perf} 与图 \ref{fig:imdb_ml_llm} 则分别可视化了三类提示策略的帕累托权衡以及传统监督学习与多家族大模型之间的全景差距和预测一致性矩阵。
+
+\begin{table}[H]
+  \centering
+  \caption{IMDB 情感分类跨范式全景对照：传统 25k 监督学习基线 vs 多家族大模型 API（统一 120 条分层测试集）}
+  \label{tab:imdb_full_bench}
+  \footnotesize\setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{llrrrrrrr}
+    \toprule
+    范式类别 & 模型 / 提示策略 & 训练样本 & 全集25k Acc & Sub-120 Acc & Macro-F1 & 错误数 & 单条延迟 & 平均 Token \\
+    \midrule
+    \multirow{3}{*}{传统监督学习}
+      & \texttt{TF-IDF + MultinomialNB} & 25,000 & 86.93\% & 89.17\% & 89.17\% & 13 & 0.003 ms & — \\
+      & \texttt{TF-IDF + LogisticRegression} & 25,000 & \textbf{90.24\%} & 91.67\% & 91.66\% & 10 & 0.002 ms & — \\
+      & \texttt{TF-IDF + LinearSVC} & 25,000 & 89.98\% & 93.33\% & 93.33\% & 8 & 0.002 ms & — \\
+    \midrule
+    \multirow{4}{*}{大模型 API}
+      & \texttt{Qwen4-35B-A3B} (Zero-shot) & 0 & — & 96.67\% & 96.67\% & 4 & \textbf{0.511 s} & \textbf{395.7} \\
+      & \texttt{DeepSeek-V4.1-Flash} (Zero-shot) & 0 & — & 96.67\% & 96.67\% & 4 & 0.920 s & 401.9 \\
+      & \texttt{DeepSeek-V4.1-Flash} (Structured)$^\dagger$ & 0 & — & 96.67\% & 96.67\% & 4 & 2.069 s & 630.4 \\
+      \rowcolor{LightOrange}
+      & \textbf{\texttt{DeepSeek-V4.1-Flash} (4-shot)} & \textbf{4} & — & \textbf{97.50\%} & \textbf{97.50\%} & \textbf{3} & 1.574 s & 771.5 \\
+    \bottomrule
+  \end{tabular}\par
+  \vspace{2pt}
+  \begin{minipage}{0.96\textwidth}
+    \scriptsize\color{RuleGray} $^\dagger$ 注：Structured Rubric 策略在 120 条样本上的严格 JSON 一次解析合规率达到 \textbf{100.0\%（120/120）}，并同步输出置信度、反讽标记与证据短语。
+  \end{minipage}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../outputs/figures/fig04_imdb_strategy_comparison.pdf}
+  \caption{IMDB 情感分类（\texttt{DeepSeek-V4.1-Flash}）三类提示策略对比：（a）Accuracy、Macro-F1 及正负类 F1 柱状图；（b）准确率、平均 Token 成本与平均延迟（气泡面积）三维帕累托权衡图。}
+  \label{fig:imdb_perf}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../outputs/figures/fig10_imdb_ml_vs_llm_benchmark.pdf}
+  \caption{IMDB 情感分类跨范式深度对比：（a）基于 25,000 条标注训练的 3 组传统监督学习基线 vs 0/4 样本多家族大模型 API 在同一 120 条分层测试集上的准确率对比；（b）5 组代表性模型的两两预测一致性矩阵热力图（\%）。}
+  \label{fig:imdb_ml_llm}
+\end{figure}
+
+综合表 \ref{tab:imdb_full_bench} 与图 \ref{fig:imdb_perf}--\ref{fig:imdb_ml_llm}，可以提炼出四项极为清晰且有说服力的科学结论：
+
+第一，\textbf{大语言模型在零/少样本条件下实现了对传统数万标注监督基线的代差级超越}。尽管 \texttt{TF-IDF + LogisticRegression} 与 \texttt{LinearSVC} 吃满了官方全部 25,000 条人工标注训练数据（在全量 25,000 条测试集上分别取得 90.24\% 与 89.98\% 的经典标准水平），但在 120 条长度均衡测试子集上，它们仍有 8--13 例错分（最高仅 93.33\%），尤其是长评桶准确率均暴跌至 \textbf{80.0\%}。而完全不需要任何训练样本的零样本大模型（\texttt{DeepSeek-V4.1-Flash} 与 \texttt{Qwen4-35B-A3B}）一举将准确率推高至 \textbf{96.67\%}（错误数腰斩至 4 例），4-shot Few-shot 更进一步达到 \textbf{97.50\%}（比 25,000 样本训练的 LinearSVC 高出 \textbf{+4.17 个百分点}、比 LogisticRegression 高出 \textbf{+5.83 个百分点}）。
+
+第二，\textbf{跨家族大模型呈现惊人的零样本决策共识与显著的吞吐速度分化}。观察图 \ref{fig:imdb_ml_llm}b 的预测一致性矩阵可见，\texttt{Qwen4-35B-A3B} Zero-shot 与 \texttt{DeepSeek-V4.1-Flash} Zero-shot 在全部 120 条影评上竟然达到了 \textbf{100.0\%（120/120）的完全一致}，两者的 4 个错分样本完全重合；但在推理吞吐速度上，\texttt{Qwen4-35B-A3B} 平均仅需 \textbf{0.511 s/条}（中位延迟 0.369 s），几乎是 DeepSeek Zero-shot（0.920 s/条）的 \textbf{1.8 倍快}，成为低延迟批量零样本打标的理想引擎；而传统线性模型虽然单条推理仅 0.002 ms（快 5 个数量级），但与大模型的一致性仅 92.5\%--93.3\%，受限于词袋表面统计而难以处理复杂反讽长文。
+
+第三，\textbf{三种提示词策略在精度、成本与可观测性之间形成清晰的帕累托前沿（图 \ref{fig:imdb_perf}b）}：Zero-shot 消耗最低（401.9 tokens，0.92 s），适合大吞吐粗筛；Few-shot（4-shot）通过引入 4 条训练集示范样本拿到全场最高精度 \textbf{97.50\%}（Macro-F1 97.50\%），代价是平均输入膨胀 92\%（771.5 tokens）；Structured Rubric 虽然总准确率与 Zero-shot 同为 96.67\%，却实现了 \textbf{100.0\% 严格 JSON 合规率}，并释放了至关重要的置信度校准信号与反讽诊断字段。
+
+\subsection{混淆矩阵、文本长度鲁棒性与 TF-IDF 语义空间边界定位}
+
+图 \ref{fig:imdb_cm} 展示了三类提示策略的细粒度混淆矩阵及短/中/长三档影评长度的分桶准确率曲线；图 \ref{fig:imdb_sem} 则借鉴模型可解释性研究方法，将全部 120 条测试影评投影到 \texttt{TF-IDF} 第一主语义分量（TruncatedSVD-1）与逻辑回归有符号决策间隔（LR Margin）构成的二维语义空间中，并与传统词袋模型学到的 Top-10 正负向情感词权重并排对照。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../outputs/figures/fig05_imdb_confusion_and_length.pdf}
+  \caption{IMDB 细粒度误差结构分析：（a--c）三类提示策略的行归一化混淆矩阵（格内为真实样本数与行占比）；（d）短评（$<150$ 词）、中评（150--299 词）与长评（$\ge 300$ 词）三档分桶准确率轨迹。}
+  \label{fig:imdb_cm}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../outputs/figures/fig12_imdb_semantic_space_and_features.pdf}
+  \caption{IMDB 语义表征空间与传统特征机理解剖：（a）120 条测试影评在 TF-IDF SVD-1 与逻辑回归有符号决策间隔空间的分布（浅橙色阴影为 $|\text{Margin}|<0.8$ 高模糊边界带，深橙星标高亮全部 5 例大模型错分/分歧难例）；（b）\texttt{TF-IDF + LogisticRegression} 权重最高的 Top-10 正向与 Top-10 负向判别情感词。}
+  \label{fig:imdb_sem}
+\end{figure}
+
+图 \ref{fig:imdb_cm} 与图 \ref{fig:imdb_sem} 共同揭示了关于情感分类误差来源的两个深层机理：
+\begin{itemize}[leftmargin=1.6em,itemsep=1.5pt,topsep=2pt,parsep=0pt]
+  \item \textbf{误差高度集中于长篇幅混合评价影评（图 \ref{fig:imdb_cm}d）：}全部三类提示策略在短评（$n=40$）上均保持 \textbf{100.0\%（40/40）全对}，在中评（$n=40$）上稳定保持 \textbf{97.5\%（39/40）}，真正拉开差距并产生误差的区域完全集中在长评（$\ge 300$ 词，$n=40$）——传统监督模型在长评上跌至 80.0\%，Zero-shot 与 Structured 维持在 92.5\%，而 Few-shot 凭借上下文示范把长评准确率进一步抬升至 \textbf{95.0\%（38/40）}。同时，混淆矩阵显示 Zero-shot 的 4 起错误中有 3 起属于假阴性（把夹带抱怨的长篇好评误判为负面），而 Few-shot 与 Structured 均将正面类召回率由 95.0\% 修正至 \textbf{96.7\%}。
+  \item \textbf{全部 5 例大模型难例无一例外落在线性模型高模糊决策带内（图 \ref{fig:imdb_sem}a）：}从左图可以直观看到，绝大多数常规正面影评（橙点）与负面影评（蓝点）清晰分布于 $|\text{Margin}| > 1.0$ 的上下两翼；而全部 5 例曾引发大模型错分或策略分歧的难例（\texttt{\#35, \#58, \#76, \#79, \#84}，以深橙星标标出）\textbf{100\% 扎堆落在 $|\text{Margin}| < 0.8$ 的浅橙色高模糊交界带内}！结合右图（b）可见，传统词袋模型依赖 \texttt{great / excellent / perfect} 与 \texttt{bad / worst / awful / boring} 等显性极性词线性加权，而落入交界带的影评往往同时高密度混杂正负两极评价词汇，本身即处于人类标注者的 4/10--7/10 临界灰区。
+\end{itemize}
+
+\subsection{口述置信度校准、选择性预测风险–覆盖曲线与级联路由仿真}
+
+前述文献调研（第 1.4 节）指出，黑盒大模型在情感分类中常被质疑存在口述置信度过度自信问题。为了定量检验 \texttt{DeepSeek-V4.1-Flash} 在 Structured Rubric 引导下的自评置信度是否真正具备可用校准度，我绘制了预测正确 vs 预测错误样本的置信度分布图（图 \ref{fig:imdb_err}a）、反讽/混合情感分层准确率图（图 \ref{fig:imdb_err}b），并按阈值 $\tau \in [0.50, 0.97]$ 扫描构建了完整的\textbf{选择性预测风险–覆盖曲线（Selective Prediction Risk–Coverage Curve）}与\textbf{多架构生产级联路由仿真}（表 \ref{tab:imdb_rc}、表 \ref{tab:imdb_cascade} 与图 \ref{fig:imdb_cascade}）。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../outputs/figures/fig06_imdb_confidence_and_errors.pdf}
+  \caption{Structured Rubric 置信度校准与反讽难例分层分析：（a）预测正确样本（$n=116$，置信度均值 0.948）与预测错误样本（$n=4$，均值 0.695）的箱线与散点分布；（b）常规直接情感（100.0\%）vs 含反讽/混合情感（91.7\%）准确率分层及三策略一致性统计。}
+  \label{fig:imdb_err}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../outputs/figures/fig11_imdb_calibration_and_cascade.pdf}
+  \caption{选择性预测与生产级联部署仿真：（a）按口述置信度门控阈值 $\tau$ 扫描的自动放行准确率（橙实线）与覆盖率（蓝虚线）权衡曲线，标出 $\tau=0.85$ 最优工作点；（b）单策略 vs 长度门控级联、跨模型三路投票与置信度门控 HITL 路由的综合准确率与成本对比。}
+  \label{fig:imdb_cascade}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Structured Rubric 口述置信度门控阈值 $\tau$ 扫描表（选择性预测风险–覆盖分析，$n=120$）}
+  \label{tab:imdb_rc}
+  \footnotesize\setlength{\tabcolsep}{4.8pt}
+  \begin{tabular}{rrrrrrr}
+    \toprule
+    门控阈值 $\tau$ & 自动放行样本数 & 自动覆盖率 & 转人工复核率 & 自动部分准确率 & 拦截错误数（/4） & 误差拦截召回率 \\
+    \midrule
+    0.50 & 120 & 100.00\% & 0.00\% & 96.67\% & 0 / 4 & 0.0\% \\
+    0.65 & 117 & 97.50\% & 2.50\% & 98.29\% & 2 / 4 & 50.0\% \\
+    0.75 & 114 & 95.00\% & 5.00\% & 99.12\% & 3 / 4 & 75.0\% \\
+    \rowcolor{LightOrange}
+    \textbf{0.85（最优点）} & \textbf{110} & \textbf{91.67\%} & \textbf{8.33\%} & \textbf{100.00\%} & \textbf{4 / 4} & \textbf{100.0\%} \\
+    0.90 & 105 & 87.50\% & 12.50\% & 100.00\% & 4 / 4 & 100.0\% \\
+    0.95 & 81 & 67.50\% & 32.50\% & 100.00\% & 4 / 4 & 100.0\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{面向生产部署的 IMDB 分类路由与集成架构精度–成本–延迟仿真对比}
+  \label{tab:imdb_cascade}
+  \footnotesize\setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{L{4.8cm}rrrrL{3.5cm}}
+    \toprule
+    部署架构方案 & 系统准确率 & 平均 Token & 平均延迟 & 人工介入率 & 工程适用场景 \\
+    \midrule
+    全量 Zero-shot（\texttt{Qwen4-35B-A3B}） & 96.67\% & \textbf{395.7} & \textbf{0.511 s} & 0.0\% & 极致吞吐、低延迟大规模初筛 \\
+    全量 Few-shot（\texttt{DeepSeek 4-shot}） & 97.50\% & 771.5 & 1.574 s & 0.0\% & 纯自动化高精度静态打标 \\
+    \rowcolor{LightBlue!70}
+    \textbf{长度门控级联（短/中 Zero + 长评 4-shot）} & \textbf{97.50\%} & \textbf{524.6 (-32\%)} & \textbf{0.943 s (-40\%)} & \textbf{0.0\%} & \textbf{最优纯自动帕累托平衡方案} \\
+    跨模型三路投票（DS-Few + DS-Struct + Qwen4） & 97.50\% & 1,797.6 & — & 0.0\% & 高鲁棒多模型互验场景 \\
+    \rowcolor{LightOrange}
+    \textbf{置信度门控 HITL（Structured, $\tau=0.85$）} & \textbf{100.00\%}$^*$ & 630.4 & 2.069 s & \textbf{8.33\%} & \textbf{零容忍舆情/风控审核场景} \\
+    \bottomrule
+  \end{tabular}\par
+  \vspace{2pt}
+  \begin{minipage}{0.96\textwidth}
+    \scriptsize\color{RuleGray} $^*$ 注：$\tau=0.85$ 时自动放行的 110 条样本实测准确率为 100.00\%（0 错分），其余 10 条低置信临界样本（包含全部 4 条错分）路由至人工复核。
+  \end{minipage}
+\end{table}
+
+上述两组定量结果带来了两项可直接落地的生产架构洞见：
+\begin{enumerate}[leftmargin=1.8em,itemsep=1.5pt,topsep=2pt,parsep=0pt]
+  \item \textbf{长度门控级联实现“零精度损失降本提速”：}由于短评与中评上 Zero-shot 与 4-shot 准确率完全一致（100.0\% 与 97.5\%），仅需由程序代码根据影评词数执行简单分流——词数 $<300$ 走 Zero-shot，词数 $\ge 300$ 走 4-shot——即可在\textbf{完整保留 97.50\% 峰值准确率}的前提下，将平均 Token 成本从 771.5 骤降至 \textbf{524.6（节省 32.0\%）}，平均响应延迟从 1.574 s 压缩至 \textbf{0.943 s（提速 40.1\%）}！
+  \item \textbf{结构化口述置信度赋能极低成本 HITL 质量兜底：}在 Structured Rubric 引导下，模型对正确样本的置信度均值高达 \textbf{0.948}，而对 4 条错分样本的置信度均值骤降至 \textbf{0.695}（分离度达 0.253），且全部 4 起错分 100\% 位于 \texttt{mixed\_or\_sarcastic=True} 的混合情感子集中（常规直接情感子集 72/72 达 \textbf{100.0\% 准确率}）。在门控阈值 $\tau=0.85$ 下，系统仅需把 \textbf{8.33\%（10/120）} 的极少数低置信样本转交人工复核，即可 100\% 捕获全部 4 起错误，使 91.67\% 的自动放行部分实现零失误。
+\end{enumerate}
+
+\subsection{全部 5 例分歧与错分难例逐例深度原文诊断}
+
+在 120 条分层测试影评中，有 115 条（95.83\%）被 \texttt{DeepSeek-V4.1-Flash} 三种策略一致准确判定。为了弄清最后 4.17\% 的误差上限究竟来自模型能力瓶颈还是影评文本本身的语义模棱两可，表 \ref{tab:imdb_errors} 对全部 5 例曾出现错分或策略分歧的样本逐一进行了原文级解剖。
+
+\begin{table}[H]
+  \centering
+  \caption{全部 5 例策略分歧与错分样本原文级诊断汇总（原索引对应 \texttt{stanfordnlp/imdb} test 划分）}
+  \label{tab:imdb_errors}
+  \scriptsize\setlength{\tabcolsep}{3.0pt}
+  \begin{tabular}{C{0.72cm}C{0.82cm}C{0.78cm}C{0.68cm}C{0.68cm}C{0.68cm}C{1.35cm}L{7.2cm}}
+    \toprule
+    样本 & 原索引 & 真值 & 词数 & Zero & Few & Struct & 原文特征、模型提取证据与深度错因诊断 \\
+    \midrule
+    \#76 & 19186 & Pos & 328 & \color{DeepOrange}Neg & Pos & Pos (0.93) & \textbf{策略纠偏经典范例（载体吐槽 vs 影片本体）：}作者开篇猛烈抨击 DVD 发行商把经典定格短片 \textit{The Mascot} 粗暴塞进 \textit{Vampyr} 的附加章节（“criminally neglected”），但末尾给影片本体打出 9/10 高分。Zero-shot 被前段高频负面吐槽词误导，而 Few-shot 与 Structured 均成功剥离载体抱怨、准确纠偏为 Positive（提取证据：\textit{“9 out of 10 for the movie; animation is great”}）。 \\
+    \#35 & 9051 & Neg & 356 & \color{DeepOrange}Pos & \color{DeepOrange}Pos & \color{DeepOrange}Pos (0.62) & \textbf{三策略共错（临界混合评价）：}评述印度影片 \textit{Naach}，作者同时肯定角色塑造与配乐表现，又批评节奏缓慢且是导演前作 \textit{Rangeela} 的苍白倒影；正负情绪极度对冲，Structured 给出 0.62 极低置信度与 \texttt{mixed=true} 告警。 \\
+    \#58 & 19834 & Pos & 167 & \color{DeepOrange}Neg & \color{DeepOrange}Neg & \color{DeepOrange}Neg (0.82) & \textbf{三策略共错（先赞后批高分吐槽）：}肯定 Alan Rickman 演技魅力，但后文大片批评男配演技生硬与导演调度令人失望（“disappointing”）；尽管作者最终在 IMDB 打了 $\ge 7$ 分归入正类，文本整体语调明显偏负面。 \\
+    \#79 & 14478 & Pos & 609 & \color{DeepOrange}Neg & \color{DeepOrange}Neg & \color{DeepOrange}Neg (0.72) & \textbf{三策略共错（长篇学术影评体）：}609 词长文深入分析大卫·柯南伯格 \textit{eXistenZ} 的虚拟现实套层解构，尾段抛出“self-contradictory”“what for?”等哲思反问，导致三策略与 Qwen4 一致判为负面（置信度 0.72）。 \\
+    \#84 & 11384 & Neg & 313 & Neg & Neg & \color{DeepOrange}Pos (0.62) & \textbf{结构化规则轻微过校正：}长文客观分析深作欣二作品的优缺点，既指叙事缺陷又赞其道德复杂度；Zero/Few 准确判负，Structured 因末段褒义权重规则轻微偏正，但同时主动输出 0.62 极低置信度与混合标记，可被 $\tau=0.85$ 门控轻松拦截。 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+逐例核对上述 5 篇原文可以看出：在当今强推理大模型上，IMDB 情感分类的剩余误差已不再是简单的“词意误解”，而是\textbf{高度浓缩于文本本身正负情感对冲、发行载体吐槽与影片本体混杂以及学术化反问修辞所构成的临界灰区}。这也反过来说明，单一提示词技巧在 97.5\% 附近已逼近人类标注一致性天花板，进一步突破必须依赖如表 \ref{tab:imdb_cascade} 所示的“置信度门控 + 人工复核”协同架构。
