@@ -22,8 +22,9 @@ report/*.synctex.gz
 report/*.bbl
 report/*.blg
 
-# OS / IDE
+# OS / IDE / Local course lecture slides
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+*.docx

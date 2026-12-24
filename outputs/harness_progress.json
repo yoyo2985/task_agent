@@ -1,0 +1,12 @@
+{
+  "task_id": "C_skill_harness-H-08",
+  "skill": "sales-metrics-analysis",
+  "phase": "completed",
+  "evidence_ids": [
+    "EVD-H-08-S1-1",
+    "EVD-H-08-S1-2"
+  ],
+  "steps_used": 3,
+  "verifier_rejects": 0,
+  "passed_strict_rubric": true
+}

@@ -4,7 +4,7 @@
 > **调用平台**：同济大学人工智能服务平台（OpenAI 兼容接口 `https://agi.tongji.edu.cn/v1`）  
 > **评测模型矩阵**：`DeepSeek-V4.1-Flash`、`Qwen4-35B-A3B`、`GLM-5.3-Flash`（叠加 25k 传统监督学习基线）
 
-本项目完整实现了课程第 10 章全部课后实践与 API 情感分类附加任务，包含全量可复现 Python 实验代码、真实 SQLite 沙盒销售数据库、实验日志 JSON 留档、12 组出版级蓝橙矢量 PDF 图表，以及使用 XeLaTeX 编译生成的 **37 页纯学术风格实验报告书** [report/task_agent_report.pdf](report/task_agent_report.pdf)。
+本项目完整实现了课程两份核心讲义（《大语言模型时代的提示词工程与智能体开发》与《从 Skill 到 Harness Engineering》）的全部实践与 API 情感分类附加任务，包含 10 个自研 Python 工程脚本、3 个开放规范 `SKILL.md` 技能包、真实 SQLite 沙盒销售数据库、实验日志 JSON 留档、14 组出版级蓝橙矢量 PDF 图表，以及使用 XeLaTeX 编译生成的 **45 页纯学术风格实验报告书** [report/task_agent_report.pdf](report/task_agent_report.pdf)。
 
 ---
 
@@ -14,6 +14,7 @@
 |---|---|---|---|
 | **10.2 课后实践一** | 围绕“介绍人工智能”设计 V1/V2/V3 递进提示词；扩展跨三模型族泛化、3 温度敏感性及推理模型严苛字数陷阱受控消融 | 跨三家族一致跃升：DeepSeek **8.10→8.90**、Qwen4 **8.10→8.80**、GLM **8.40→8.80**；$T\in\{0.0,0.3,0.8\}$ 稳定锁死 8.90；定量证实严苛逐字计数致 4K 预算思考链耗尽截断 | `src/exp1_prompt_opt.py`<br>`src/exp1b_cross_model_temp.py` |
 | **10.3 课后实践二** | 设计并实现企业销售数据分析智能体 **SalesPilot**（SQLite 128 笔订单 + 6 外部工具 + RBAC + 强制脱敏 + 注入预检 + HITL 工单），开展 12 例评测与“仅提示词 vs 纵深防御”安全消融 | 12 项端到端测试 **12/12（100%）通过**（含 SQL 注入、舞台剧角色扮演越狱、两轮追问、管理员改/删审批）；工具 JSON 合规率 **100%**；受控安全消融：仅提示词 **60.0%** vs 纵深防御 **100.0%（+40.0 pp）** | `src/exp2_sales_agent.py`<br>`src/exp2b_agent_extended.py` |
+| **进阶：Skills & Harness** | 构建 3 个开放规范 `skills/*/SKILL.md` 技能包与受限循环/独立 Verifier 反馈闭环 Harness 运行器 | 渐进式披露省 **52.74%**（10 技能外推 **71.18%**）Token；8 例路由 **100%**；4 例故障注入全部通过；真实 API 三组消融严格达标率 **75.0% → 87.5% → 100.0%**，错误接受率清零 | `skills/*/SKILL.md`<br>`src/exp2c_skill_harness.py` |
 | **10.4 课后实践三** | 将企业销售智能体 8 项核心功能归类至系统提示词、程序代码、外部工具与人工确认机制 | 输出 8×4 职责权重热力图、“确定性需求 × 风险等级”二维决策象限及四层协作流图，并全部映射至 SalesPilot 工程代码 | `src/exp3_responsibility.py` |
 | **附加任务：IMDB 分类** | 官方 `stanfordnlp/imdb` 测试集双向分层抽样 120 条；对比 3 组 25k 传统监督基线（NB/LR/LinearSVC）vs 多家族大模型 API + 选择性预测风险–覆盖校准与级联仿真 | 传统监督最高 **93.33%**（LinearSVC）；`Qwen4`（0.511 s/条）与 `DeepSeek` 零样本均达 **96.67%**，4-shot 达 **97.50%**；长度门控级联保 97.50% 且省 32% Token / 降 40% 延迟；置信度门控 $\tau=0.85$ 仅复核 8.33% 即拦截 100% 错误 | `src/prepare_imdb.py`<br>`src/exp4_imdb_classify.py`<br>`src/exp4b_imdb_ml_and_cross_model.py` |
 

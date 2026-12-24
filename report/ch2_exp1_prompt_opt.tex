@@ -28,7 +28,28 @@ V2 引入两项关键工程手段：第一，通过 System Prompt 实施\textbf{
 语言需准确且易于理解，总字数控制在 450 至 600 字左右。
 \end{academictext}
 
-\subsubsection{版本 V3：完整工程化提示词（Context + Constraints + Structured Output，638 字符）}
+\subsubsection{版本 V3：完整工程化提示词（Context + Constraints + Structured Output + Success Criteria，638 字符）}
+
+对照课程讲义第二部分归纳的\textbf{基础提示词六大核心要素}（角色 Role、任务 Task、上下文 Context、约束 Constraints、输出格式 Output Format 与完成标准 Success Criteria），表 \ref{tab:exp1_six_elements} 清晰呈现了 V1、V2、V3 在六大要素上的逐级补全过程。可以看到，V1 仅具备宽泛主题（1/6 要素），V2 补齐了角色、受众任务与大致篇幅约束（3.5/6 要素），而 V3 全面落地了全部六大要素——尤其是隐式与显式并存的\textbf{完成标准（Success Criteria）}：例如“完整覆盖四层技术包含关系”“明确区分 Narrow AI 与 AGI”“每项术语配生活化类比”“输出规范 4$\times$3 对比表且含 1 条可执行行动建议”，使输出质量从模糊的“写得好不好”转化为可客观核验的清单条目。
+
+\begin{table}[H]
+  \centering
+  \caption{课后实践一 V1 / V2 / V3 提示词与讲义“基础提示词六大要素”逐项覆盖对照}
+  \label{tab:exp1_six_elements}
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{L{2.5cm}L{3.5cm}L{4.1cm}L{4.5cm}}
+    \toprule
+    基础提示词要素 & V1（简单基线） & V2（角色 + 任务） & V3（完整工程化版） \\
+    \midrule
+    1. 角色（Role） & 缺失 & 高校计算机导论课讲师 & 同济大学 AI 通识课首席主讲（10 年跨学科） \\
+    2. 任务（Task） & 宽泛动词（“介绍”） & 4 项编号要点拆解 & 覆盖本质、范式、四层技术栈、应用与局限 \\
+    3. 上下文（Context） & 缺失 & 大一非计算机专业新生 & 同济工科大一课前导学卡（高中数学、未学编程） \\
+    4. 约束（Constraints） & 缺失 & 通俗语言 + 450--600 字 & 区分 Narrow AI/AGI、术语配类比、反幻觉、精炼篇幅 \\
+    5. 输出格式（Format） & 缺失（任模型发散） & 缺失（退化为纯段落） & 严格 4 个 Markdown 章节 + 4$\times$3 对比表 + 3 要点 \\
+    6. 完成标准（Criteria） & 缺失 & 覆盖 3 个大学生场景 & 可核验结构清单 + 1 条 30 分钟可执行动手建议 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 V3 在 V2 的基础上引入完整的四段式工业级提示词框架：（1）\textbf{任务背景（Context Engineering）}明确同济大学工科大一新生的前置知识边界（具备高中数学与基础逻辑，未系统学过编程与机器学习）及使用载体（课前导学卡片）；（2）\textbf{核心任务}要求完整串联 AI / ML / DL / 生成式 AI 四层包含关系，并强制纳入局限性讨论；（3）\textbf{硬性约束}建立四道质量护栏——明确区分弱人工智能（Narrow AI）与通用人工智能（AGI）、每个专业术语配生活化类比、严禁编造未经证实的数据或年份（防幻觉）、整体篇幅精炼在约 600--750 字；（4）\textbf{输出格式要求（Structured Output）}严格锁定四个二级 Markdown 章节与一张 4 行 3 列对比表格，并要求给出 1 条具体可执行的课后入门行动建议。
 

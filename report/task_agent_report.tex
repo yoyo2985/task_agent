@@ -24,6 +24,7 @@
 \usepackage{subcaption}
 \usepackage{amsmath,amssymb}
 \usepackage{enumitem}
+\usepackage{listings}
 \usepackage{hyperref}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
@@ -31,7 +32,7 @@
 % ==================== 字体设置：宋体 + Times New Roman ====================
 \setmainfont{Times New Roman}
 \setsansfont{Arial}
-\setmonofont{Consolas}[Scale=0.86]
+\setmonofont{Consolas}[Scale=0.84]
 \setCJKmainfont[AutoFakeBold=2.2,AutoFakeSlant=0.2]{SimSun}
 \setCJKsansfont[AutoFakeBold=2.0]{Microsoft YaHei}
 \setCJKmonofont{FangSong}
@@ -46,17 +47,44 @@
 \definecolor{LightOrange}{HTML}{FEF5E7}
 \definecolor{TextDark}{HTML}{1F2937}
 \definecolor{RuleGray}{HTML}{9CA3AF}
+\definecolor{CodePaper}{HTML}{F8FAFC}
+\definecolor{CodeRule}{HTML}{CBD5E1}
 
 \hypersetup{
   colorlinks=true,
   linkcolor=DeepBlue,
   urlcolor=MidBlue,
   citecolor=DeepOrange,
-  pdftitle={提示词工程、企业销售智能体系统设计与基于API的IMDB情感分类实践报告},
+  pdftitle={提示词工程、Agent Skills 与 Harness 智能体开发及 IMDB 情感分类实践报告},
   pdfauthor={钟子悠}
 }
 
-% ==================== 经典学术排版样式（去花哨卡片框，纯学术引文与细线） ====================
+% ==================== 经典学术代码排版（无花哨卡片，纯学术细边纸底） ====================
+\lstdefinestyle{academicpy}{
+  language=Python,
+  backgroundcolor=\color{CodePaper},
+  basicstyle=\scriptsize\ttfamily\color{TextDark},
+  keywordstyle=\bfseries\color{DeepBlue},
+  stringstyle=\color{DeepOrange},
+  commentstyle=\color{RuleGray},
+  numberstyle=\tiny\color{RuleGray},
+  numbers=left,
+  numbersep=6pt,
+  frame=tb,
+  framerule=0.5pt,
+  rulecolor=\color{CodeRule},
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  tabsize=4,
+  aboveskip=6pt,
+  belowskip=6pt,
+  xleftmargin=1.4em,
+  xrightmargin=0.4em
+}
+\lstset{style=academicpy}
+
+% ==================== 经典学术排版样式（无 AI 感彩色圆角框） ====================
 \setstretch{1.28}
 \setlength{\parskip}{3.5pt}
 
@@ -76,7 +104,7 @@
   {\thesubsubsection}{0.4em}{}
 \titlespacing*{\subsubsection}{0pt}{7pt}{3pt}
 
-% 经典学术引文块：仅用首尾细横线与缩进排版展示提示词、模型输出或交互日志
+% 经典学术引文块：仅用首尾细横线与缩进展示提示词原文、模型输出与日志
 \newenvironment{academictext}[1]{%
   \par\vspace{5pt}\noindent
   {\small\bfseries\color{DeepBlue} #1}\par\vspace{2pt}
@@ -91,6 +119,7 @@
 \renewcommand{\contentsname}{\large\bfseries\color{DeepBlue}目\quad 录}
 \renewcommand{\figurename}{图}
 \renewcommand{\tablename}{表}
+\renewcommand{\lstlistingname}{代码清单}
 \renewcommand{\refname}{参考文献}
 \setcounter{tocdepth}{2}
 \titlecontents{section}[0em]
@@ -111,7 +140,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\color{RuleGray}提示词工程、企业销售智能体系统设计与 IMDB 情感分类实践报告}
+\fancyhead[L]{\footnotesize\color{RuleGray}提示词工程、Agent Skills 与 Harness 智能体开发及 IMDB 分类实践报告}
 \fancyhead[R]{\footnotesize\color{RuleGray}钟子悠（2452985）}
 \fancyfoot[C]{\footnotesize\color{TextDark}\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -127,25 +156,25 @@
 \thispagestyle{plain}
 \begin{center}
   {\color{DeepBlue}\rule{\textwidth}{1.4pt}}\\[14pt]
-  {\LARGE\bfseries\color{DeepBlue} 提示词工程、企业销售智能体系统设计与\\[4pt] 基于 API 的 IMDB 情感分类实践报告}\\[8pt]
-  {\normalsize\color{MidBlue} Empirical Study on Prompt Engineering, Enterprise Sales Agent Architecture,\\and API-Based IMDB Sentiment Classification}\\[10pt]
+  {\LARGE\bfseries\color{DeepBlue} 提示词工程、Agent Skills 与 Harness 智能体开发\\[4pt] 及基于 API 的 IMDB 情感分类实践报告}\\[8pt]
+  {\normalsize\color{MidBlue} Empirical Study on Prompt Engineering, Agent Skills, Harness Engineering,\\and API-Based IMDB Sentiment Classification}\\[10pt]
   {\normalsize\bfseries 姓名：钟子悠 \qquad 学号：2452985 \qquad 仓库：\texttt{yoyo2985/task\_agent}}\\[10pt]
   {\color{VividOrange}\rule{\textwidth}{1.0pt}}
 \end{center}
 
-\vspace{4pt}
-\noindent{\bfseries\color{DeepBlue} 摘\quad 要：}随着大语言模型（LLM）从单轮对话助手演进为能够调用外部工具、操作业务数据库并支撑自动化分类决策的智能体系统，如何通过系统化的提示词工程（Prompt Engineering）、上下文工程（Context Engineering）与确定性软件边界设计来保障系统的准确性、可控性与安全性，已成为人工智能应用落地的核心命题。本报告面向课程第 10 章三项课后实践与一项 API 情感分类附加任务，基于同济大学人工智能服务平台（OpenAI 兼容接口 \texttt{https://agi.tongji.edu.cn/v1}）调用 \texttt{DeepSeek-V4.1-Flash}、\texttt{Qwen4-35B-A3B} 与 \texttt{GLM-5.3-Flash} 等多家族大模型，完成了从前沿文献调研、理论边界建构到全链路实证验证的完整实验。
+\vspace{2pt}
+{\small\setstretch{1.20}
+\noindent{\bfseries\color{DeepBlue} 摘\quad 要：}大语言模型（LLM）应用开发正从“单轮自然语言提问”演进为“提示词工程 + 上下文工程 + Agent Skills 技能模块化 + Harness Engineering 可控运行底座”的系统工程。针对课程两份核心讲义（《大语言模型时代的提示词工程与智能体开发》与《从 Skill 到 Harness Engineering》）及基于 API 脚本完成 IMDB 情感分类的综合要求，本项目坚持\textbf{“以自主编写的可运行 Python 工程脚本落地全部实验，而非停留在纯文本提示词构想”}，基于同济大学人工智能服务平台（OpenAI 兼容接口 \texttt{https://agi.tongji.edu.cn/v1}）调用 \texttt{DeepSeek-V4.1-Flash}、\texttt{Qwen4-35B-A3B} 与 \texttt{GLM-5.3-Flash} 完成全链路实证与 14 组全矢量可视化分析。
 
-在\textbf{课后实践一（基础提示词优化）}中，围绕“介绍人工智能”构建了简单零样本（V1）、角色与任务约束（V2）及完整工程化规范（V3）三版提示词。跨三家族模型的统一五维量表评估证实，提示词优化具有稳定的跨模型正向泛化收益：\texttt{DeepSeek-V4.1-Flash} 均分由 8.10 跃升至 \textbf{8.90}，\texttt{Qwen4-35B-A3B} 由 8.10 升至 \textbf{8.80}，\texttt{GLM-5.3-Flash} 由 8.40 升至 \textbf{8.80}；在 $T \in \{0.0, 0.3, 0.8\}$ 温度扫描中，V3 均分始终锁定 8.90，体现出强结构化提示词的方差抑制效应。更重要的是，受控消融实验定量证实了推理型模型在严苛逐句字数硬约束下会陷入内部思考链反复计数并耗尽 4,096 Token 截断为空的现象，验证了“语义篇幅指导 + 充裕生成预算”的针对性调优准则。
+在\textbf{课后实践一（基础提示词优化）}中，围绕“介绍人工智能”设计简单基线（V1）、角色与任务（V2）及包含背景/约束/表格格式/完成标准的完整工程版（V3）。跨三家族模型实测证实优化增益稳定泛化：\texttt{DeepSeek-V4.1-Flash} 五维均分由 8.10 升至 \textbf{8.90}，\texttt{Qwen4-35B-A3B} 由 8.10 升至 \textbf{8.80}，\texttt{GLM-5.3-Flash} 由 8.40 升至 \textbf{8.80}；在 $T \in \{0.0, 0.3, 0.8\}$ 温度扫描中 V3 均分始终保持 8.90。受控消融定量揭示了推理模型在严苛逐句字数阈值下耗尽 4,096 Token 截断为空的机理，确立了“语义篇幅指导 + 充裕预算”的调优准则。
 
-在\textbf{课后实践二（智能体系统设计）}中，选定“企业销售数据分析”场景设计并实现了端到端可运行的 \textbf{SalesPilot} 智能体，配套 2025 年 128 笔订单（净销售额 4,907.07 万元）的 SQLite 沙盒数据库、五模块 System Prompt、6 个参数化 Function Calling 外部工具、后端 RBAC 行级鉴权与手机号强制掩码脱敏、三层 Prompt Injection 防御以及高危修改/删除的 \textbf{Human-in-the-Loop（HITL）} 人工审批工单流。在涵盖常规聚合、多维钻取、两轮连续追问、跨区越权、非法参数、提示词注入、SQL 注入载荷、舞台剧角色扮演越狱、隐私脱敏、只读改库、管理员变更工单与高危删库共 \textbf{12 项端到端测试案例} 中，SalesPilot 取得 \textbf{12/12（100\%）通过率} 与 \textbf{100\% 工具 JSON Schema 合规率}。进一步的受控安全消融表明，仅靠系统提示词软约束在 5 项高危对抗场景中的安全率仅为 \textbf{60.0\%}（3/5，原始手机号暴露与无闸门删库均告失守），而引入代码鉴权、脱敏与 HITL 纵深防御后跃升至 \textbf{100.0\%（+40.0 个百分点）}。
+在\textbf{课后实践二（智能体系统设计）}与\textbf{进阶升级（Agent Skills 与 Harness Engineering）}中，构建了企业销售数据分析智能体 \textbf{SalesPilot}，配套 2025 年 128 笔订单（4,907.07 万元）的 SQLite 沙盒库、五模块 System Prompt、6 个强类型 Function Calling 工具、后端 RBAC 鉴权、手机号强制脱敏、三层注入防御与 HITL 审批工单，在 12 项端到端测试中取得 \textbf{12/12（100\%）通过率}；受控安全消融证实仅靠提示词软约束在 5 项高危场景中安全率仅 \textbf{60.0\%}，纵深防御将其推升至 \textbf{100.0\%（+40.0 pp）}。进一步遵照开放规范构建 3 个 \texttt{SKILL.md + references/} 技能包与独立 \texttt{Verifier} 反馈闭环 Harness：渐进式披露实测节省 \textbf{52.74\%} 上下文 Token（10 技能外推省 \textbf{71.18\%}），8 例路由达 \textbf{100\%}，4 例故障注入全部通过，真实 API 三组受控消融证实严格达标率沿“无 Skill 无验证 \textbf{75.0\%} $\to$ +Skill \textbf{87.5\%} $\to$ +Skill+Harness 闭环 \textbf{100.0\%}”单调跃升，错误误接受率清零至 \textbf{0.0\%}。
 
-在\textbf{课后实践三（提示词与程序代码职责划分）}中，基于“确定性需求 $\times$ 业务/安全风险等级”二维决策框架，系统归类了企业销售智能体的 8 项核心功能，绘制了 8$\times$4 职责权重热力图、二维决策象限与四层协作流图，并给出了与 SalesPilot 真实代码一一对应的工程反模式剖析。
+在\textbf{课后实践三（职责划分）}中，基于“确定性需求 $\times$ 风险等级”决策象限完成 8 项核心功能的四层归类、热力可视化与工程映射。在\textbf{附加任务（IMDB API 情感分类）}中，编写并发限流与断点缓存脚本，从官方 \texttt{stanfordnlp/imdb} 测试集双向分层无泄露抽取 120 条影评，与 25,000 训练集传统监督基线（NB / LR / LinearSVC，最高 93.33\%）横向对比：零样本 \texttt{Qwen4-35B-A3B}（0.511 s/条）与 \texttt{DeepSeek-V4.1-Flash} 均达 \textbf{96.67\%}，4-shot 达 \textbf{97.50\%（+4.17 pp）}；Structured Rubric 达成 \textbf{100\% 严格 JSON 合规}，口述置信度分离度达 \textbf{0.253}（正确 0.948 vs 错误 0.695）；长度门控级联在保 97.50\% 峰值精度下省 32.0\% Token 且提速 40.1\%，置信度门控 HITL（$\tau=0.85$）仅转人工复核 8.33\% 即可拦截全部 4/4 错分。
 
-在\textbf{附加任务（基于 API 的 IMDB 影评情感分类）}中，从官方 \texttt{stanfordnlp/imdb} 测试集按情感标签与词长双向分层无泄露抽取 120 条影评（正负各 60，短/中/长各 40），同步在全部 25,000 条官方训练集上训练了 TF-IDF + MultinomialNB、LogisticRegression 与 LinearSVC 三组传统监督学习基线，并与 \texttt{Qwen4-35B-A3B}（Zero-shot）及 \texttt{DeepSeek-V4.1-Flash}（Zero-shot / 4-shot / Structured Rubric JSON）展开跨范式对照。结果表明：传统监督模型在 120 条测试子集上最高准确率为 \textbf{93.33\%}（LinearSVC），而零样本 \texttt{Qwen4-35B-A3B}（0.511 s/条）与 \texttt{DeepSeek-V4.1-Flash} 均达 \textbf{96.67\%}，4-shot Few-shot 更推高至 \textbf{97.50\%}（+4.17 pp）；TF-IDF 语义空间投影揭示全部 5 例大模型错分/分歧样本恰好集中在线性模型 $|\text{Margin}| < 0.8$ 的反讽/混合情感模糊带；Structured Rubric 取得 \textbf{100\% 严格 JSON 合规率} 且口述置信度分离度达 \textbf{0.253}（正确均值 0.948 vs 错误均值 0.695）。基于此设计的长度门控级联在保持 97.50\% 峰值准确率的同时降低 32.0\% Token 成本与 40.1\% 延迟，而置信度门控 HITL（$\tau = 0.85$）仅需人工复核 8.33\%（10/120）样本即可拦截全部 4/4 错误，使自动放行部分达到 100.0\% 准确率。
-
-\vspace{4pt}
-\noindent{\bfseries\color{DeepBlue} 关键词：}提示词工程；上下文工程；企业级智能体；Function Calling；OWASP 纵深防御；职责划分；IMDB 情感分类；口述置信度校准；级联路由
+\vspace{3pt}
+\noindent{\bfseries\color{DeepBlue} 关键词：}提示词工程；上下文工程；Agent Skills；Harness Engineering；企业级智能体；Function Calling；OWASP 纵深防御；职责划分；IMDB 情感分类；置信度校准
+}
 
 % ==================== 摘要后目录（独立整页） ====================
 \newpage
@@ -160,6 +189,7 @@
 \input{ch1_background_literature.tex}
 \input{ch2_exp1_prompt_opt.tex}
 \input{ch3_exp2_sales_agent.tex}
+\input{ch3b_skill_harness.tex}
 \input{ch4_exp3_responsibility.tex}
 \input{ch5_exp4_imdb.tex}
 \input{ch6_engineering_conclusion.tex}
