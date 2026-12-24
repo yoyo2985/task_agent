@@ -79,7 +79,7 @@ def style_axes(ax: Any, grid_axis: str = "both") -> None:
 def panel_tag(ax: Any, tag: str, x: float = -0.10, y: float = 1.05) -> None:
     ax.text(
         x, y, f"({tag})", transform=ax.transAxes,
-        fontsize=11, fontweight="bold", color=NAVY, va="bottom", ha="left",
+        fontsize=11, fontweight="normal", color=NAVY, va="bottom", ha="left",
     )
 
 
@@ -118,15 +118,15 @@ def fig01_prompt_opt() -> None:
     ax1.set_theta_offset(np.pi / 2)
     ax1.set_theta_direction(-1)
     ax1.set_xticks(angles[:-1])
-    ax1.set_xticklabels(dim_labels, fontsize=9.2, fontweight="bold")
+    ax1.set_xticklabels(dim_labels, fontsize=9.2, fontweight="normal")
     ax1.set_ylim(0, 10.5)
     ax1.set_yticks([2, 4, 6, 8, 10])
     ax1.set_yticklabels(["2", "4", "6", "8", "10"], fontsize=7.5, color=SLATE)
     ax1.grid(color="#CBD5E1", linestyle="--", linewidth=0.7)
     ax1.spines["polar"].set_color("#94A3B8")
-    ax1.set_title("五维质量量表评估雷达图（1–10 分）", fontsize=10.5, fontweight="bold", pad=16, color=NAVY)
+    ax1.set_title("五维质量量表评估雷达图（1–10 分）", fontsize=10.5, fontweight="normal", pad=16, color=NAVY)
     ax1.legend(loc="lower center", bbox_to_anchor=(0.5, -0.24), ncol=1, frameon=False, fontsize=8.5)
-    ax1.text(-0.14, 1.09, "(a)", transform=ax1.transAxes, fontsize=11, fontweight="bold", color=NAVY)
+    ax1.text(-0.14, 1.09, "(a)", transform=ax1.transAxes, fontsize=11, fontweight="normal", color=NAVY)
 
     # Panel (b): Objective Metrics Multi-Indicator Comparison
     ax2 = fig.add_subplot(gs[0, 1])
@@ -149,7 +149,7 @@ def fig01_prompt_opt() -> None:
     for bars in (b1, b2, b3):
         for bar in bars:
             h = bar.get_height()
-            ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.4, f"{h:.1f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
+            ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.4, f"{h:.1f}", ha="center", va="bottom", fontsize=7.8, fontweight="normal")
 
     # Annotate Chinese character count and token budget at bottom of each version group
     xlabels = [
@@ -160,7 +160,7 @@ def fig01_prompt_opt() -> None:
     ax2.set_xticklabels(xlabels, fontsize=8.8)
     ax2.set_ylim(0, 118)
     ax2.set_ylabel("归一化指标（0–100）", fontsize=9.5)
-    ax2.set_title("三版本输出覆盖度、结构化与综合得分对比", fontsize=10.5, fontweight="bold", color=NAVY)
+    ax2.set_title("三版本输出覆盖度、结构化与综合得分对比", fontsize=10.5, fontweight="normal", color=NAVY)
     ax2.legend(frameon=False, fontsize=8.3, loc="upper left", ncol=2)
     style_axes(ax2, "y")
     panel_tag(ax2, "b", x=-0.09, y=1.03)
@@ -209,7 +209,7 @@ def fig02_sales_agent() -> None:
     ax1.set_xticklabels([f"2025 {q}" for q in quarters], fontsize=9.3)
     ax1.set_ylabel("已完成订单净销售额（万元）", fontsize=9.5)
     ax1.set_ylim(0, 580)
-    ax1.set_title("企业销售沙盒数据库：四大区各季度净销售额分布", fontsize=10.2, fontweight="bold", color=NAVY)
+    ax1.set_title("企业销售沙盒数据库：四大区各季度净销售额分布", fontsize=10.2, fontweight="normal", color=NAVY)
     ax1.legend(frameon=False, fontsize=8.5, ncol=4, loc="upper left")
     style_axes(ax1, "y")
     panel_tag(ax1, "a", x=-0.10, y=1.03)
@@ -248,7 +248,7 @@ def fig02_sales_agent() -> None:
     ax2.invert_yaxis()
     ax2.set_xlim(0, max(latencies) * 1.75)
     ax2.set_xlabel("端到端响应延迟（秒）", fontsize=9.5)
-    ax2.set_title("SalesPilot 智能体 8 项端到端测试评测（8/8 通过）", fontsize=10.2, fontweight="bold", color=NAVY)
+    ax2.set_title("SalesPilot 智能体 8 项端到端测试评测（8/8 通过）", fontsize=10.2, fontweight="normal", color=NAVY)
     legend_handles = [
         Patch(facecolor=NAVY, label="数据分析查询"),
         Patch(facecolor=BLUE, label="脱敏/异常兜底"),
@@ -283,14 +283,14 @@ def fig03_responsibility() -> None:
             val = mat[i, j]
             txt_col = "white" if val >= 0.55 else DARK_TEXT
             label = f"{int(round(val * 100))}%" if val > 0 else "—"
-            weight = "bold" if val >= 0.40 else "normal"
+            weight = "normal"
             ax1.text(j, i, label, ha="center", va="center", fontsize=8.8, color=txt_col, fontweight=weight)
 
     ax1.set_xticks(np.arange(len(pillars)))
-    ax1.set_xticklabels(pillars, fontsize=9.0, fontweight="bold")
+    ax1.set_xticklabels(pillars, fontsize=9.0, fontweight="normal")
     ax1.set_yticks(np.arange(len(matrix_items)))
     ax1.set_yticklabels([f"{it['id']}. {it['function']}" for it in matrix_items], fontsize=8.8)
-    ax1.set_title("8 项核心功能在四层架构上的职责权重矩阵", fontsize=10.3, fontweight="bold", color=NAVY)
+    ax1.set_title("8 项核心功能在四层架构上的职责权重矩阵", fontsize=10.3, fontweight="normal", color=NAVY)
     cbar = fig.colorbar(im, ax=ax1, fraction=0.042, pad=0.03)
     cbar.set_label("职责占比", fontsize=8.5)
     cbar.ax.tick_params(labelsize=8)
@@ -315,9 +315,9 @@ def fig03_responsibility() -> None:
     ax2.axvline(5.0, color=SLATE, linestyle="--", linewidth=0.9)
     ax2.axhline(5.0, color=SLATE, linestyle="--", linewidth=0.9)
 
-    ax2.text(0.4, 0.55, "弹性语义区\n（系统提示词主导）", fontsize=8.2, color=NAVY, fontweight="bold")
-    ax2.text(5.3, 0.55, "确定性校验与只读工具区\n（程序代码 + 外部工具）", fontsize=8.0, color=DEEP_ORANGE if "DEEP_ORANGE" in globals() else RUST, fontweight="bold")
-    ax2.text(5.25, 5.75, "高危强管控与人工闸门区\n（代码鉴权 + 人工确认）", fontsize=8.0, color=RUST, fontweight="bold")
+    ax2.text(0.4, 0.55, "弹性语义区\n（系统提示词主导）", fontsize=8.2, color=NAVY, fontweight="normal")
+    ax2.text(5.3, 0.55, "确定性校验与只读工具区\n（程序代码 + 外部工具）", fontsize=8.0, color=DEEP_ORANGE if "DEEP_ORANGE" in globals() else RUST, fontweight="normal")
+    ax2.text(5.25, 5.75, "高危强管控与人工闸门区\n（代码鉴权 + 人工确认）", fontsize=8.0, color=RUST, fontweight="normal")
 
     for item in matrix_items:
         fn = item["function"]
@@ -329,7 +329,7 @@ def fig03_responsibility() -> None:
             xytext=offset,
             textcoords="offset points",
             fontsize=8.3,
-            fontweight="bold",
+            fontweight="normal",
             color=DARK_TEXT,
             zorder=6,
         )
@@ -338,7 +338,7 @@ def fig03_responsibility() -> None:
     ax2.set_ylim(0.2, 10.6)
     ax2.set_xlabel("确定性要求（低：语义泛化  →  极高：零误差/强约束）", fontsize=9.0)
     ax2.set_ylabel("业务与安全风险等级（低 → 极高）", fontsize=9.0)
-    ax2.set_title("确定性需求 × 风险等级 职责划分决策象限", fontsize=10.3, fontweight="bold", color=NAVY)
+    ax2.set_title("确定性需求 × 风险等级 职责划分决策象限", fontsize=10.3, fontweight="normal", color=NAVY)
     legend_handles = [
         Patch(facecolor=NAVY, label="系统提示词主导"),
         Patch(facecolor=ORANGE, label="程序代码主导"),
@@ -383,7 +383,7 @@ def fig04_imdb_performance() -> None:
     ax1.set_xticklabels(short_names, fontsize=8.8)
     ax1.set_ylim(90, 101.8)
     ax1.set_ylabel("评估指标（%）", fontsize=9.5)
-    ax1.set_title("IMDB 测试集（n=120）三类提示策略分类性能对比", fontsize=10.2, fontweight="bold", color=NAVY)
+    ax1.set_title("IMDB 测试集（n=120）三类提示策略分类性能对比", fontsize=10.2, fontweight="normal", color=NAVY)
     ax1.legend(frameon=False, fontsize=8.2, ncol=4, loc="upper center")
     style_axes(ax1, "y")
     panel_tag(ax1, "a", x=-0.10, y=1.03)
@@ -410,7 +410,7 @@ def fig04_imdb_performance() -> None:
             xytext=(ox, oy),
             textcoords="offset points",
             fontsize=8.2,
-            fontweight="bold",
+            fontweight="normal",
             color=DARK_TEXT,
             bbox=dict(boxstyle="round,pad=0.30", facecolor="white", edgecolor=col, alpha=0.95),
             arrowprops=dict(arrowstyle="-", color=col, lw=1.0, shrinkA=2, shrinkB=6),
@@ -422,7 +422,7 @@ def fig04_imdb_performance() -> None:
     ax2.set_ylabel("测试集分类准确率（%）", fontsize=9.3)
     ax2.set_xlim(min(toks) * 0.72, max(toks) * 1.18)
     ax2.set_ylim(94.6, 99.6)
-    ax2.set_title("精度–Token 成本–延迟三维帕累托权衡（气泡面积∝延迟）", fontsize=10.2, fontweight="bold", color=NAVY)
+    ax2.set_title("精度–Token 成本–延迟三维帕累托权衡（气泡面积∝延迟）", fontsize=10.2, fontweight="normal", color=NAVY)
     style_axes(ax2, "both")
     panel_tag(ax2, "b", x=-0.10, y=1.03)
 
@@ -452,12 +452,12 @@ def fig05_imdb_confusion_length() -> None:
                 cnt = int(cm[r, c])
                 pct = cm_norm[r, c] * 100.0
                 txt_col = "white" if cm_norm[r, c] > 0.55 else DARK_TEXT
-                ax.text(c, r, f"{cnt}\n({pct:.1f}%)", ha="center", va="center", fontsize=9.2, fontweight="bold", color=txt_col)
+                ax.text(c, r, f"{cnt}\n({pct:.1f}%)", ha="center", va="center", fontsize=9.2, fontweight="normal", color=txt_col)
         ax.set_xticks([0, 1])
         ax.set_xticklabels(["Pred Neg", "Pred Pos"], fontsize=8.3)
         ax.set_yticks([0, 1])
         ax.set_yticklabels(["True Neg", "True Pos"] if idx == 0 else ["", ""], fontsize=8.3)
-        ax.set_title(f"{title}\nAcc={sums[k]['accuracy']*100:.2f}%", fontsize=9.2, fontweight="bold", color=NAVY)
+        ax.set_title(f"{title}\nAcc={sums[k]['accuracy']*100:.2f}%", fontsize=9.2, fontweight="normal", color=NAVY)
 
     # Panel (d): Length-Bucketed Accuracy Curve
     ax4 = fig.add_subplot(gs[0, 3])
@@ -473,13 +473,13 @@ def fig05_imdb_confusion_length() -> None:
         vals = [sums[k]["length_buckets"][b]["accuracy"] * 100.0 for b in buckets]
         ax4.plot(x, vals, color=col, marker=mk, linestyle=ls, linewidth=2.0, markersize=6.5, label=lbl)
         for xi, yi in zip(x, vals):
-            ax4.text(xi, yi + 0.65, f"{yi:.1f}%", ha="center", va="bottom", fontsize=7.4, color=col, fontweight="bold")
+            ax4.text(xi, yi + 0.65, f"{yi:.1f}%", ha="center", va="bottom", fontsize=7.4, color=col, fontweight="normal")
 
     ax4.set_xticks(x)
     ax4.set_xticklabels(b_labels, fontsize=8.2)
     ax4.set_ylim(85, 103.5)
     ax4.set_ylabel("分桶准确率（%）", fontsize=9.0)
-    ax4.set_title("(d) 按影评长度分桶鲁棒性分析", fontsize=9.4, fontweight="bold", color=NAVY)
+    ax4.set_title("(d) 按影评长度分桶鲁棒性分析", fontsize=9.4, fontweight="normal", color=NAVY)
     ax4.legend(frameon=False, fontsize=7.8, loc="lower left")
     style_axes(ax4, "y")
 
@@ -533,7 +533,7 @@ def fig06_imdb_confidence_errors() -> None:
     )
     ax1.set_ylim(0.45, 1.05)
     ax1.set_ylabel("模型自评置信度（Structured Rubric）", fontsize=9.3)
-    ax1.set_title("结构化输出自评置信度校准分析", fontsize=10.2, fontweight="bold", color=NAVY)
+    ax1.set_title("结构化输出自评置信度校准分析", fontsize=10.2, fontweight="normal", color=NAVY)
     style_axes(ax1, "y")
     panel_tag(ax1, "a", x=-0.10, y=1.03)
 
@@ -569,13 +569,13 @@ def fig06_imdb_confidence_errors() -> None:
     cols = [NAVY, ORANGE, BLUE, SKY]
     bars = ax2.bar(np.arange(len(cats)), vals, width=0.56, color=cols, edgecolor="white")
     for b, v in zip(bars, vals):
-        ax2.text(b.get_x() + b.get_width() / 2, v + 1.6, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.8, fontweight="bold")
+        ax2.text(b.get_x() + b.get_width() / 2, v + 1.6, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.8, fontweight="normal")
 
     ax2.set_xticks(np.arange(len(cats)))
     ax2.set_xticklabels(cats, fontsize=8.3)
     ax2.set_ylim(0, 115)
     ax2.set_ylabel("准确率 / 样本占比（%）", fontsize=9.3)
-    ax2.set_title(f"反讽难例诊断与跨策略一致性（三策略共错仅 {all_wrong} 例）", fontsize=10.0, fontweight="bold", color=NAVY)
+    ax2.set_title(f"反讽难例诊断与跨策略一致性（三策略共错仅 {all_wrong} 例）", fontsize=10.0, fontweight="normal", color=NAVY)
     style_axes(ax2, "y")
     panel_tag(ax2, "b", x=-0.10, y=1.03)
 

@@ -29,13 +29,18 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
 
-% ==================== 字体设置：宋体 + Times New Roman ====================
-\setmainfont{Times New Roman}
-\setsansfont{Arial}
-\setmonofont{Consolas}[Scale=0.84]
-\setCJKmainfont[AutoFakeBold=2.2,AutoFakeSlant=0.2]{SimSun}
-\setCJKsansfont[AutoFakeBold=2.0]{Microsoft YaHei}
-\setCJKmonofont{FangSong}
+% ==================== 字体设置：宋体 + Times New Roman（全篇常规字重，禁用粗体） ====================
+\setmainfont[BoldFont=Times New Roman]{Times New Roman}
+\setsansfont[BoldFont=Arial]{Arial}
+\setmonofont[Scale=0.84,BoldFont=Consolas]{Consolas}
+\setCJKmainfont[AutoFakeBold=false,AutoFakeSlant=0.2,BoldFont=SimSun]{SimSun}
+\setCJKsansfont[AutoFakeBold=false,BoldFont=Microsoft YaHei]{Microsoft YaHei}
+\setCJKmonofont[AutoFakeBold=false,BoldFont=FangSong]{FangSong}
+
+% 全文统一常规字重，禁用任何粗体输出（不改动正文文字）
+\renewcommand{\bfseries}{\mdseries}
+\renewcommand{\textbf}[1]{#1}
+\renewcommand{\mathbf}[1]{\mathrm{#1}}
 
 % ==================== 统一蓝橙科研配色体系 ====================
 \definecolor{DeepBlue}{HTML}{1B4F72}
@@ -64,7 +69,7 @@
   language=Python,
   backgroundcolor=\color{CodePaper},
   basicstyle=\scriptsize\ttfamily\color{TextDark},
-  keywordstyle=\bfseries\color{DeepBlue},
+  keywordstyle=\color{DeepBlue},
   stringstyle=\color{DeepOrange},
   commentstyle=\color{RuleGray},
   numberstyle=\tiny\color{RuleGray},
@@ -92,25 +97,25 @@
 \setlength{\parskip}{3.5pt}
 
 \titleformat{\section}
-  {\large\bfseries\color{DeepBlue}}
+  {\large\color{DeepBlue}}
   {\thesection}{0.6em}{}
   [\vspace{-4pt}\color{BorderBlue}\titlerule]
 \titlespacing*{\section}{0pt}{14pt}{6pt}
 
 \titleformat{\subsection}
-  {\normalsize\bfseries\color{MidBlue}}
+  {\normalsize\color{MidBlue}}
   {\thesubsection}{0.5em}{}
 \titlespacing*{\subsection}{0pt}{10pt}{4pt}
 
 \titleformat{\subsubsection}
-  {\small\bfseries\color{TextDark}}
+  {\small\color{TextDark}}
   {\thesubsubsection}{0.4em}{}
 \titlespacing*{\subsubsection}{0pt}{7pt}{3pt}
 
 % 经典学术引文块：仅用首尾细横线与缩进展示提示词原文、模型输出与日志
 \newenvironment{academictext}[1]{%
   \par\vspace{5pt}\noindent
-  {\small\bfseries\color{DeepBlue} #1}\par\vspace{2pt}
+  {\small\color{DeepBlue} #1}\par\vspace{2pt}
   \noindent{\color{BorderBlue}\rule{\textwidth}{0.5pt}}\par\vspace{3pt}
   \begin{list}{}{\leftmargin=1.4em\rightmargin=0.8em\topsep=0pt\partopsep=0pt\parsep=2pt}%
   \item\relax\footnotesize\setstretch{1.24}%
@@ -119,14 +124,14 @@
   \noindent{\color{RuleGray!65}\rule{\textwidth}{0.35pt}}\par\vspace{6pt}%
 }
 
-\renewcommand{\contentsname}{\large\bfseries\color{DeepBlue}目\quad 录}
+\renewcommand{\contentsname}{\large\color{DeepBlue}目\quad 录}
 \renewcommand{\figurename}{图}
 \renewcommand{\tablename}{表}
 \renewcommand{\lstlistingname}{代码清单}
 \renewcommand{\refname}{参考文献}
 \setcounter{tocdepth}{2}
 \titlecontents{section}[0em]
-  {\vspace{2.5pt}\small\bfseries\color{DeepBlue}}
+  {\vspace{2.5pt}\small\color{DeepBlue}}
   {\thecontentslabel\hspace{0.6em}}{}
   {\titlerule*[0.55pc]{.}\contentspage}
 \titlecontents{subsection}[1.8em]
@@ -136,7 +141,7 @@
 
 \captionsetup{
   font={small},
-  labelfont={bf,color=DeepBlue},
+  labelfont={color=DeepBlue},
   textfont={color=TextDark},
   skip=5pt
 }

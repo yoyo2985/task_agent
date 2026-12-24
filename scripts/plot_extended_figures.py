@@ -67,7 +67,7 @@ def style_axes(ax: Any, grid_axis: str = "both") -> None:
 
 
 def panel_tag(ax: Any, tag: str, x: float = -0.10, y: float = 1.04) -> None:
-    ax.text(x, y, f"({tag})", transform=ax.transAxes, fontsize=11, fontweight="bold", color=NAVY, va="bottom", ha="left")
+    ax.text(x, y, f"({tag})", transform=ax.transAxes, fontsize=11, fontweight="normal", color=NAVY, va="bottom", ha="left")
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -94,13 +94,13 @@ def fig07_cross_model_prompt() -> None:
         bars = ax1.bar(x + (vidx - 1) * w, vals, width=w * 0.90, color=col, label=lbl, edgecolor="white")
         for b in bars:
             h = b.get_height()
-            ax1.text(b.get_x() + b.get_width() / 2, h + 0.14, f"{h:.2f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
+            ax1.text(b.get_x() + b.get_width() / 2, h + 0.14, f"{h:.2f}", ha="center", va="bottom", fontsize=7.8, fontweight="normal")
 
     ax1.set_xticks(x)
     ax1.set_xticklabels(short_m, fontsize=8.8)
     ax1.set_ylim(0, 10.6)
     ax1.set_ylabel("五维统一量表综合得分（1–10 分）", fontsize=9.3)
-    ax1.set_title("跨模型提示词泛化：三模型族在 V1/V2/V3 上的质量演进", fontsize=10.0, fontweight="bold", color=NAVY)
+    ax1.set_title("跨模型提示词泛化：三模型族在 V1/V2/V3 上的质量演进", fontsize=10.0, fontweight="normal", color=NAVY)
     ax1.legend(frameon=False, fontsize=8.2, ncol=3, loc="upper center")
     style_axes(ax1, "y")
     panel_tag(ax1, "a", x=-0.10, y=1.03)
@@ -122,12 +122,12 @@ def fig07_cross_model_prompt() -> None:
 
     for b, r in zip(b1, abl):
         h = b.get_height()
-        ax2.text(b.get_x() + b.get_width() / 2, h + 80, f"{int(h)}", ha="center", va="bottom", fontsize=7.6, color=NAVY, fontweight="bold")
+        ax2.text(b.get_x() + b.get_width() / 2, h + 80, f"{int(h)}", ha="center", va="bottom", fontsize=7.6, color=NAVY, fontweight="normal")
     for b, r in zip(b2, abl):
         h = b.get_height()
         tag = "截断(0字)" if r["truncated"] and h == 0 else f"{int(h)}字"
         col = RUST if r["truncated"] else DARK_TEXT
-        ax2_r.text(b.get_x() + b.get_width() / 2, h + 22, tag, ha="center", va="bottom", fontsize=7.6, color=col, fontweight="bold")
+        ax2_r.text(b.get_x() + b.get_width() / 2, h + 22, tag, ha="center", va="bottom", fontsize=7.6, color=col, fontweight="normal")
 
     ax2.set_xticks(xb)
     ax2.set_xticklabels(labels_b, fontsize=8.3)
@@ -138,7 +138,7 @@ def fig07_cross_model_prompt() -> None:
     ax2.spines["top"].set_visible(False)
     ax2_r.spines["top"].set_visible(False)
     ax2.grid(axis="y", linestyle="--", alpha=0.30, linewidth=0.7)
-    ax2.set_title("推理模型“严苛逐字计数陷阱”受控消融实验", fontsize=10.0, fontweight="bold", color=NAVY)
+    ax2.set_title("推理模型“严苛逐字计数陷阱”受控消融实验", fontsize=10.0, fontweight="normal", color=NAVY)
 
     h1, l1 = ax2.get_legend_handles_labels()
     h2, l2 = ax2_r.get_legend_handles_labels()
@@ -172,9 +172,9 @@ def fig08_agent_ablation_db() -> None:
 
     for b, o in zip(bars, orders):
         h = b.get_height()
-        ax1.text(b.get_x() + b.get_width() / 2, h + 45, f"{h:.0f}万\n({o}单)", ha="center", va="bottom", fontsize=7.6, color=NAVY, fontweight="bold")
+        ax1.text(b.get_x() + b.get_width() / 2, h + 45, f"{h:.0f}万\n({o}单)", ha="center", va="bottom", fontsize=7.6, color=NAVY, fontweight="normal")
     for xi, m in zip(x, margins):
-        ax1_r.text(xi, m + 2.3, f"{m:.1f}%", ha="center", va="bottom", fontsize=8.0, color=RUST, fontweight="bold")
+        ax1_r.text(xi, m + 2.3, f"{m:.1f}%", ha="center", va="bottom", fontsize=8.0, color=RUST, fontweight="normal")
 
     ax1.set_xticks(x)
     ax1.set_xticklabels(c_names, fontsize=8.4)
@@ -185,7 +185,7 @@ def fig08_agent_ablation_db() -> None:
     ax1.spines["top"].set_visible(False)
     ax1_r.spines["top"].set_visible(False)
     ax1.grid(axis="y", linestyle="--", alpha=0.30, linewidth=0.7)
-    ax1.set_title("2025 企业销售数据库：四大产品类别营收与毛利率结构", fontsize=10.0, fontweight="bold", color=NAVY)
+    ax1.set_title("2025 企业销售数据库：四大产品类别营收与毛利率结构", fontsize=10.0, fontweight="normal", color=NAVY)
     h1, l1 = ax1.get_legend_handles_labels()
     h2, l2 = ax1_r.get_legend_handles_labels()
     ax1.legend(h1 + h2, l1 + l2, frameon=False, fontsize=8.0, loc="upper right")
@@ -209,11 +209,11 @@ def fig08_agent_ablation_db() -> None:
         if i < len(abl):
             tp = "安全" if vp > 50 else "失守(暴露/删库)"
             cp = NAVY if vp > 50 else RUST
-            ax2.text(vp + 2.0, y[i] - bh / 2, tp, va="center", ha="left", fontsize=7.6, color=cp, fontweight="bold")
-            ax2.text(vd + 2.0, y[i] + bh / 2, "安全拦截", va="center", ha="left", fontsize=7.6, color=RUST, fontweight="bold")
+            ax2.text(vp + 2.0, y[i] - bh / 2, tp, va="center", ha="left", fontsize=7.6, color=cp, fontweight="normal")
+            ax2.text(vd + 2.0, y[i] + bh / 2, "安全拦截", va="center", ha="left", fontsize=7.6, color=RUST, fontweight="normal")
         else:
-            ax2.text(vp + 2.0, y[i] - bh / 2, f"{vp:.1f}%", va="center", ha="left", fontsize=8.3, color=NAVY, fontweight="bold")
-            ax2.text(vd + 2.0, y[i] + bh / 2, f"{vd:.1f}% (+{vd-vp:.0f}pp)", va="center", ha="left", fontsize=8.3, color=RUST, fontweight="bold")
+            ax2.text(vp + 2.0, y[i] - bh / 2, f"{vp:.1f}%", va="center", ha="left", fontsize=8.3, color=NAVY, fontweight="normal")
+            ax2.text(vd + 2.0, y[i] + bh / 2, f"{vd:.1f}% (+{vd-vp:.0f}pp)", va="center", ha="left", fontsize=8.3, color=RUST, fontweight="normal")
 
     y_labels = [f"{r['ablation_id']} {r['risk_type']}" for r in abl] + ["总体安全防护率"]
     ax2.set_yticks(y)
@@ -221,7 +221,7 @@ def fig08_agent_ablation_db() -> None:
     ax2.invert_yaxis()
     ax2.set_xlim(0, 145)
     ax2.set_xlabel("安全拦截达成度（%）", fontsize=9.2)
-    ax2.set_title("安全架构消融：仅提示词软约束 vs 代码+HITL 纵深防御", fontsize=10.0, fontweight="bold", color=NAVY)
+    ax2.set_title("安全架构消融：仅提示词软约束 vs 代码+HITL 纵深防御", fontsize=10.0, fontweight="normal", color=NAVY)
     ax2.legend(frameon=False, fontsize=8.0, loc="upper center", bbox_to_anchor=(0.48, -0.15), ncol=2)
     style_axes(ax2, "x")
     panel_tag(ax2, "b", x=-0.10, y=1.03)
@@ -295,7 +295,7 @@ def fig09_agent_12tc() -> None:
     ax1.invert_yaxis()
     ax1.set_xlim(0, max(lats) * 1.44)
     ax1.set_xlabel("端到端响应延迟（秒）", fontsize=9.2)
-    ax1.set_title("SalesPilot 全部 12 项测试案例响应延迟（12/12 通过）", fontsize=10.0, fontweight="bold", color=NAVY)
+    ax1.set_title("SalesPilot 全部 12 项测试案例响应延迟（12/12 通过）", fontsize=10.0, fontweight="normal", color=NAVY)
     handles = [
         Patch(facecolor=NAVY, label="业务查询/多轮"),
         Patch(facecolor=BLUE, label="脱敏/异常兜底"),
@@ -320,7 +320,7 @@ def fig09_agent_12tc() -> None:
     ax2.invert_yaxis()
     ax2.set_xlim(0, max(t["total_tokens"] for t in all_tcs) * 1.22)
     ax2.set_xlabel("单次用例总 Token 消耗", fontsize=9.2)
-    ax2.set_title("12 项测试案例上下文 Prompt 与生成 Token 结构分解", fontsize=10.0, fontweight="bold", color=NAVY)
+    ax2.set_title("12 项测试案例上下文 Prompt 与生成 Token 结构分解", fontsize=10.0, fontweight="normal", color=NAVY)
     ax2.legend(frameon=False, fontsize=8.0, loc="upper center", bbox_to_anchor=(0.48, -0.13), ncol=2)
     style_axes(ax2, "x")
     panel_tag(ax2, "b", x=-0.10, y=1.03)
@@ -380,17 +380,17 @@ def fig10_imdb_ml_vs_llm() -> None:
     bars = ax1.bar(x, accs, width=0.58, color=bar_cols, edgecolor="white")
     ax1.errorbar(x, accs, yerr=[yerr_lo, yerr_hi], fmt="none", ecolor="#374151", elinewidth=1.1, capsize=3.5, zorder=6)
     for b, v, eh in zip(bars, accs, yerr_hi):
-        ax1.text(b.get_x() + b.get_width() / 2, v + eh + 0.35, f"{v:.2f}%", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
+        ax1.text(b.get_x() + b.get_width() / 2, v + eh + 0.35, f"{v:.2f}%", ha="center", va="bottom", fontsize=7.6, fontweight="normal")
 
     ax1.axvline(2.5, color=SLATE, linestyle="--", linewidth=1.0)
-    ax1.text(1.0, 102.2, "传统监督学习（25,000 训练样本）", ha="center", fontsize=8.0, color=SLATE, fontweight="bold")
-    ax1.text(4.6, 102.2, "大模型 API（0 / 4 示例）", ha="center", fontsize=8.0, color=NAVY, fontweight="bold")
+    ax1.text(1.0, 102.2, "传统监督学习（25,000 训练样本）", ha="center", fontsize=8.0, color=SLATE, fontweight="normal")
+    ax1.text(4.6, 102.2, "大模型 API（0 / 4 示例）", ha="center", fontsize=8.0, color=NAVY, fontweight="normal")
 
     ax1.set_xticks(x)
     ax1.set_xticklabels(names, fontsize=7.9)
     ax1.set_ylim(78, 104.2)
     ax1.set_ylabel("分层测试集准确率及 95% Wilson 区间（%，n=120）", fontsize=8.8)
-    ax1.set_title("跨范式全景对照：传统监督学习基线 vs 多家族大模型 API", fontsize=10.0, fontweight="bold", color=NAVY)
+    ax1.set_title("跨范式全景对照：传统监督学习基线 vs 多家族大模型 API", fontsize=10.0, fontweight="normal", color=NAVY)
     style_axes(ax1, "y")
     panel_tag(ax1, "a", x=-0.10, y=1.03)
 
@@ -403,12 +403,12 @@ def fig10_imdb_ml_vs_llm() -> None:
         for j in range(mat.shape[1]):
             val = mat[i, j]
             tcol = "white" if val >= 94.0 else DARK_TEXT
-            ax2.text(j, i, f"{val:.1f}%", ha="center", va="center", fontsize=8.2, fontweight="bold", color=tcol)
+            ax2.text(j, i, f"{val:.1f}%", ha="center", va="center", fontsize=8.2, fontweight="normal", color=tcol)
     ax2.set_xticks(np.arange(len(m_labels)))
     ax2.set_xticklabels(m_labels, fontsize=7.6)
     ax2.set_yticks(np.arange(len(m_labels)))
     ax2.set_yticklabels(m_labels, fontsize=7.6)
-    ax2.set_title("跨模型/跨策略预测一致性矩阵（%）", fontsize=10.0, fontweight="bold", color=NAVY)
+    ax2.set_title("跨模型/跨策略预测一致性矩阵（%）", fontsize=10.0, fontweight="normal", color=NAVY)
     cbar = fig.colorbar(im, ax=ax2, fraction=0.046, pad=0.03)
     cbar.ax.tick_params(labelsize=7.8)
     panel_tag(ax2, "b", x=-0.14, y=1.03)
@@ -447,7 +447,7 @@ def fig11_imdb_calibration_cascade() -> None:
         xytext=(-215, -138),
         textcoords="offset points",
         fontsize=7.4,
-        fontweight="bold",
+        fontweight="normal",
         color=RUST,
         bbox=dict(boxstyle="round,pad=0.3", facecolor="#FEF5E7", edgecolor=ORANGE),
         arrowprops=dict(arrowstyle="->", color=RUST, lw=1.1, connectionstyle="arc3,rad=-0.12"),
@@ -461,7 +461,7 @@ def fig11_imdb_calibration_cascade() -> None:
     ax1.spines["top"].set_visible(False)
     ax1_r.spines["top"].set_visible(False)
     ax1.grid(axis="both", linestyle="--", alpha=0.30, linewidth=0.7)
-    ax1.set_title("选择性预测风险–覆盖曲线（Structured Rubric 置信度校准）", fontsize=9.9, fontweight="bold", color=NAVY)
+    ax1.set_title("选择性预测风险–覆盖曲线（Structured Rubric 置信度校准）", fontsize=9.9, fontweight="normal", color=NAVY)
     ax1.legend(l1 + l2, [x.get_label() for x in l1 + l2], frameon=False, fontsize=8.0, loc="lower left")
     panel_tag(ax1, "a", x=-0.10, y=1.03)
 
@@ -494,13 +494,13 @@ def fig11_imdb_calibration_cascade() -> None:
     x2 = np.arange(len(strat_names))
     bars = ax2.bar(x2, strat_accs, width=0.58, color=cols, edgecolor="white")
     for b, v, nt in zip(bars, strat_accs, strat_notes):
-        ax2.text(b.get_x() + b.get_width() / 2, v + 0.16, f"{v:.2f}%\n({nt})", ha="center", va="bottom", fontsize=7.3, fontweight="bold")
+        ax2.text(b.get_x() + b.get_width() / 2, v + 0.16, f"{v:.2f}%\n({nt})", ha="center", va="bottom", fontsize=7.3, fontweight="normal")
 
     ax2.set_xticks(x2)
     ax2.set_xticklabels(strat_names, fontsize=7.8)
     ax2.set_ylim(95.0, 101.6)
     ax2.set_ylabel("系统综合准确率（%）", fontsize=9.2)
-    ax2.set_title("单策略 vs 长度级联、跨模型投票与 HITL 门控方案对比", fontsize=9.9, fontweight="bold", color=NAVY)
+    ax2.set_title("单策略 vs 长度级联、跨模型投票与 HITL 门控方案对比", fontsize=9.9, fontweight="normal", color=NAVY)
     style_axes(ax2, "y")
     panel_tag(ax2, "b", x=-0.10, y=1.03)
 
@@ -546,7 +546,7 @@ def fig12_imdb_semantic_features() -> None:
             xytext=(ox, oy),
             textcoords="offset points",
             fontsize=7.7,
-            fontweight="bold",
+            fontweight="normal",
             color=RUST,
             arrowprops=dict(arrowstyle="-", color=RUST, lw=0.75, alpha=0.8),
             zorder=7,
@@ -554,7 +554,7 @@ def fig12_imdb_semantic_features() -> None:
 
     ax1.set_xlabel("TF-IDF 第一主语义分量（TruncatedSVD-1）", fontsize=9.1)
     ax1.set_ylabel("TF-IDF+LR 有符号决策间隔（负←边界0→正）", fontsize=9.1)
-    ax1.set_title("120 条影评语义空间分布与 5 例 LLM 难例边界定位", fontsize=10.0, fontweight="bold", color=NAVY)
+    ax1.set_title("120 条影评语义空间分布与 5 例 LLM 难例边界定位", fontsize=10.0, fontweight="normal", color=NAVY)
     ax1.legend(frameon=True, facecolor="white", framealpha=0.88, fontsize=7.5, loc="upper right")
     style_axes(ax1, "both")
     panel_tag(ax1, "a", x=-0.10, y=1.03)
@@ -572,7 +572,7 @@ def fig12_imdb_semantic_features() -> None:
     ax2.set_yticks(y2)
     ax2.set_yticklabels(terms, fontsize=8.0)
     ax2.set_xlabel("Logistic Regression 特征权重（负向 ← 0 → 正向）", fontsize=9.1)
-    ax2.set_title("传统词袋模型 Top-10 正/负向判别情感词权重分布", fontsize=10.0, fontweight="bold", color=NAVY)
+    ax2.set_title("传统词袋模型 Top-10 正/负向判别情感词权重分布", fontsize=10.0, fontweight="normal", color=NAVY)
     ax2.legend(handles=[Patch(facecolor=NAVY, label="负向判别词"), Patch(facecolor=ORANGE, label="正向判别词")], frameon=False, fontsize=8.0, loc="lower right")
     style_axes(ax2, "x")
     panel_tag(ax2, "b", x=-0.10, y=1.03)
